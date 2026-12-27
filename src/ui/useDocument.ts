@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { guardSave } from './saveError';
 
 /**
  * Tiene in memoria un oggetto del database mentre lo si modifica e salva ogni cambiamento.
@@ -28,7 +29,7 @@ export function useDocument<T>(key: string, load: () => Promise<T | undefined>, 
     if (next === latest.current) return;
     latest.current = next;
     setDoc(next);
-    void saveRef.current(next);
+    guardSave(() => saveRef.current(next));
   }, []);
 
   return [doc, update] as const;

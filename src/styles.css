@@ -142,4 +142,56 @@ legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; colo
 .sheet .list { background: none; margin: 0 -14px; border-radius: 0; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
+.link { color: var(--blue); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+textarea.text { padding: 10px 12px; }
+.banner { position: sticky; top: 0; z-index: 20; padding: calc(env(safe-area-inset-top) + 12px) 16px 12px; background: var(--red); color: #2a0500; font-weight: 600; }
+.tag { margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: var(--raised); font-size: 13px; vertical-align: 2px; }
+
+/* Sessione */
+.session { padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 110px); }
+.exercise { padding: 12px 10px; }
+.suggestion { display: flex; align-items: center; gap: 10px; background: var(--raised); border-radius: 12px; padding: 8px 8px 8px 12px; font-size: 15px; }
+.suggestion p { flex: 1; }
+.suggestion .btn { background: var(--yellow); color: var(--on-yellow); }
+.sets { display: grid; gap: 6px; }
+.set { display: grid; grid-template-columns: 28px minmax(0, 1fr) 68px 48px 50px 44px; gap: 4px; align-items: center; border-radius: 12px; }
+.set-head { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; }
+.set[data-done] { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.set-name { min-height: 46px; padding: 0; border: 0; border-radius: 10px; background: none; font-weight: 700; color: var(--muted); }
+.set[data-kind='warmup'] .set-name { color: var(--yellow); }
+.set[data-kind='failure'] .set-name { color: var(--red); }
+.set[data-kind='backoff'] .set-name { color: var(--blue); }
+.set-previous { white-space: nowrap; font-size: 13px; line-height: 1.2; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.set-previous small { display: block; font-size: 12px; }
+.set .field-box input { padding: 0 2px; text-align: center; font-size: 18px; }
+.set select { padding: 0; text-align: center; text-align-last: center; background-image: none; font-weight: 650; }
+.set-check { height: 46px; border: 0; border-radius: 10px; background: var(--raised); color: var(--muted); font-size: 21px; font-weight: 800; }
+.set-check[aria-pressed='true'] { background: var(--green); color: #00250f; }
+.set-note { grid-column: 1 / -1; padding: 2px 10px 6px; font-size: 14px; }
+.record { color: var(--yellow); font-weight: 650; }
+
+.restbar {
+  position: fixed; inset: auto 0 calc(var(--tabbar) + env(safe-area-inset-bottom)); z-index: 11; min-height: 68px; padding: 0 10px 0 16px;
+  display: flex; align-items: center; gap: 8px; overflow: hidden; background: #17304f;
+}
+.restbar-fill { position: absolute; inset: 0; background: #245a9c; transform-origin: left; transition: transform 0.25s linear; }
+.restbar > :not(.restbar-fill) { position: relative; }
+.restbar-time { flex: 1; font-size: 36px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.restbar-done { flex: 1; font-size: 19px; }
+.restbar-actions { display: flex; gap: 6px; }
+.restbar button { min-width: 52px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: rgb(255 255 255 / 0.16); font-weight: 700; }
+.restbar[data-done] { background: var(--green); color: #00250f; }
+.restbar[data-done] .restbar-fill { display: none; }
+.restbar[data-done] button { background: rgb(0 0 0 / 0.14); }
+
+/* Dischi in scala, con i colori da gara */
+.barbell { height: 126px; display: flex; align-items: center; gap: 3px; padding-left: 26px; background: linear-gradient(var(--muted), var(--muted)) center / 100% 9px no-repeat; }
+.barbell i { width: 17px; border-radius: 5px; background: var(--muted); border: 1px solid rgb(0 0 0 / 0.35); }
+.barbell [data-kg='25'] { background: var(--red); }
+.barbell [data-kg='20'] { background: var(--blue); }
+.barbell [data-kg='15'] { background: var(--yellow); }
+.barbell [data-kg='10'] { background: var(--green); }
+.barbell [data-kg='5'] { background: var(--text); }
+.plates-text { font-size: 22px; font-weight: 700; }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

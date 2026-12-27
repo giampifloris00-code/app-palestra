@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { settled } from './helpers';
 
 test('crea una scheda e la ritrova dopo aver ricaricato', async ({ page }) => {
   await page.goto('./#/allenamento');
@@ -19,6 +20,7 @@ test('crea una scheda e la ritrova dopo aver ricaricato', async ({ page }) => {
   await page.getByRole('button', { name: 'Trazioni zavorrate', exact: true }).click();
   await page.getByRole('region', { name: 'Trazioni zavorrate' }).getByRole('button', { name: 'Sposta su' }).click();
 
+  await settled(page);
   await page.reload();
   await expect(page.getByLabel('Nome della scheda')).toHaveValue('Forza A');
   await expect(page.getByRole('region')).toHaveCount(2);
@@ -67,6 +69,7 @@ test('registra il peso corporeo da Oggi', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Peso di oggi').fill('80,4');
   await page.getByRole('button', { name: 'Salva peso' }).click();
+  await settled(page);
   await page.reload();
   await expect(page.getByLabel('Peso di oggi')).toHaveValue('80,4');
 });
@@ -76,6 +79,7 @@ test('le impostazioni restano salvate', async ({ page }) => {
   await page.getByRole('link', { name: 'Impostazioni' }).click();
   await page.getByLabel('Sesso').selectOption('F');
   await page.getByLabel('Recupero fondamentali').fill('240');
+  await settled(page);
   await page.reload();
   await expect(page.getByLabel('Sesso')).toHaveValue('F');
   await expect(page.getByLabel('Recupero fondamentali')).toHaveValue('240');

@@ -7,6 +7,8 @@ export interface NumberFieldProps {
   onChange(value: number | null): void;
   unit?: string;
   allowNegative?: boolean;
+  /** Il tasto ± serve perché la tastiera decimale di iOS non ha il meno. */
+  signButton?: boolean;
   integer?: boolean;
   required?: boolean;
   min?: number;
@@ -50,7 +52,7 @@ export function NumberField(p: NumberFieldProps) {
     <div className="field">
       <label htmlFor={id} className={p.hideLabel ? 'sr-only' : undefined}>{p.label}</label>
       <div className="field-box" data-invalid={!current.ok || undefined}>
-        {p.allowNegative && (
+        {p.allowNegative && p.signButton !== false && (
           <button type="button" className="sign" aria-label={`Cambia segno: ${p.label}`}
             onClick={() => p.value && change(show(-p.value))}>±</button>
         )}
