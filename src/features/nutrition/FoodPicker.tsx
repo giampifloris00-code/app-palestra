@@ -10,6 +10,7 @@ import { searchProducts, type OffResult } from '../../platform/openFoodFacts';
 import { trySave } from '../../ui/saveError';
 import { Sheet } from '../../ui/Sheet';
 import { blankFood, FoodEditor } from './FoodEditor';
+import { Scanner } from './Scanner';
 import { foodDetail, offMessage, problemOf } from './texts';
 import { useFoods } from './useFoods';
 
@@ -30,6 +31,7 @@ export function FoodPicker({ onPick, exclude, children }: { onPick(food: Food, g
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState<Online | null>(null);
   const [editing, setEditing] = useState<{ draft: FoodDraft; reason: string | null } | null>(null);
+  const [scanning, setScanning] = useState(false);
   /** Numero dell'ultima ricerca: una risposta in ritardo non deve sostituire quella nuova. */
   const request = useRef(0);
   if (!foods || !entries) return null;
@@ -60,8 +62,11 @@ export function FoodPicker({ onPick, exclude, children }: { onPick(food: Food, g
 
   return (
     <div className="stack">
-      <input className="search" type="search" aria-label="Cerca un alimento" placeholder="Cerca un alimento" enterKeyHint="done"
-        value={query} onChange={(e) => change(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      <div className="row">
+        <input className="search" type="search" aria-label="Cerca un alimento" placeholder="Cerca un alimento" enterKeyHint="done"
+          value={query} onChange={(e) => change(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+        <button type="button" className="btn scan" onClick={() => setScanning(true)}>Scansiona</button>
+      </div>
       {text === '' ? (
         <>
           {children}
@@ -102,6 +107,7 @@ export function FoodPicker({ onPick, exclude, children }: { onPick(food: Food, g
           <button type="button" className="btn" onClick={() => setEditing({ draft: blankFood(text), reason: null })}>Crea “{text}”</button>
         </>
       )}
+      {scanning && <Scanner onClose={() => setScanning(false)} onFood={(food) => { setScanning(false); onPick(food); }} />}
       {editing && (
         <Sheet title={editing.reason ? 'Controlla il prodotto' : 'Nuovo alimento'} onClose={() => setEditing(null)}>
           <FoodEditor draft={editing.draft} reason={editing.reason} onCancel={() => setEditing(null)}

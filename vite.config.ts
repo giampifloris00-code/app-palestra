@@ -12,7 +12,7 @@ export default defineConfig({
       workbox: {
         // L'origine è condivisa con altre pagine: nomi propri per ogni cache.
         cacheId: 'app-palestra',
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,wasm}'],
       },
       manifest: {
         id: '/app-palestra/',
