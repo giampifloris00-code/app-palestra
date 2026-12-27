@@ -248,3 +248,4 @@ a.chip[aria-current] { background: var(--text); color: var(--bg); }
 .set-note.muted { padding: 0 10px 4px 38px; font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.card-head h2 a { min-height: 44px; display: inline-flex; align-items: center; }
