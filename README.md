@@ -16,3 +16,8 @@ Il formato del backup è descritto in `docs/formato-backup.md`.
 Per pubblicarla, in GitHub: Settings > Pages > Source: **GitHub Actions**. Ogni modifica su `main` viene pubblicata se tutti i test passano.
 
 Design e piano sono in `docs/superpowers/`.
+
+## Dati degli alimenti
+
+- Alimenti di base: USDA FoodData Central, SR Legacy (pubblico dominio, CC0). `scripts/foods-map.json` abbina i nomi italiani alle voci USDA; `npm run foods` rigenera `src/data/foods.ts`.
+- Prodotti confezionati: [Open Food Facts](https://world.openfoodfacts.org), licenza ODbL, letti solo quando l'utente cerca o scansiona.
