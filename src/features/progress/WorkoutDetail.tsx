@@ -20,6 +20,7 @@ export function WorkoutDetail({ id }: { id: string }) {
   const [workout, update] = useDocument<Workout>(id, () => db.workouts.get(id), saveWorkout);
   const data = useProgressData();
   const [deleting, setDeleting] = useState(false);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   const before = useMemo(() => (workout && data ? data.workouts.filter((w) => w.startedAt < workout.startedAt) : []), [workout, data]);
 
   if (workout === undefined || !data) return <main className="screen" />;
@@ -73,7 +74,7 @@ export function WorkoutDetail({ id }: { id: string }) {
                       <option value="">–</option>
                       {RPE_VALUES.map((r) => <option key={r} value={r}>{formatKg(r)}</option>)}
                     </select>
-                    <button type="button" className="icon-btn" aria-label={`Elimina serie ${name}`} onClick={() => update((w) => removeSet(w, s.id))}>✕</button>
+                    <button type="button" className="icon-btn" aria-label={`Elimina serie ${name}`} onClick={() => setRemoving({ id: s.id, name })}>✕</button>
                     {(kinds.length > 0 || s.restTakenSeconds !== null) && (
                       <p className="set-note muted">
                         {kinds.length > 0 && <span className="record">Record: {kinds.join(' e ')} </span>}
@@ -89,10 +90,15 @@ export function WorkoutDetail({ id }: { id: string }) {
       })}
       <p className="muted small">Le correzioni si salvano da sole e aggiornano record e grafici.</p>
       <button type="button" className="btn text-danger" onClick={() => setDeleting(true)}>Elimina allenamento</button>
+      {removing && (
+        <ConfirmSheet title={`Eliminare la serie ${removing.name}?`} danger confirm="Elimina" text="Non si può recuperare."
+          onClose={() => setRemoving(null)}
+          onConfirm={() => { update((w) => removeSet(w, removing.id)); setRemoving(null); }} />
+      )}
       {deleting && (
         <ConfirmSheet title="Eliminare l’allenamento?" danger confirm="Elimina" text="Le sue serie spariscono anche da record e grafici."
           onClose={() => setDeleting(false)}
-          onConfirm={() => guardSave(() => deleteWorkout(id).then(() => go('/progressi/storico')))} />
+          onConfirm={() => guardSave(id, () => deleteWorkout(id).then(() => go('/progressi/storico')))} />
       )}
     </main>
   );

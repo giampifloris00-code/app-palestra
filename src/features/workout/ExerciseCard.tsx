@@ -9,7 +9,7 @@ import {
   addSet, addWarmup, confirmSet, mapSet, matchPrevious, previousSets, removeSet, removeWorkoutExercise, unconfirmSet, updateSet,
 } from '../../domain/session';
 import type { Exercise, SetKind, Settings, Target, Workout, WorkoutExercise, WorkoutSet } from '../../domain/types';
-import { Sheet } from '../../ui/Sheet';
+import { ConfirmSheet, Sheet } from '../../ui/Sheet';
 import { useActiveWorkout } from './ActiveWorkout';
 import { PlateSheet } from './PlateSheet';
 import { SetRow, setName } from './SetRow';
@@ -40,14 +40,16 @@ export function ExerciseCard(p: {
   const [options, setOptions] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [plates, setPlates] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const lastTap = useRef<{ id: string; at: number }>({ id: '', at: 0 });
 
   const previous = useMemo(() => previousSets(history, exercise.id), [history, exercise.id]);
   const records = useMemo(() => newRecords(history, workout, exercise), [history, workout, exercise]);
   const suggestion = row.target && suggestNextWeight(row.target, previous, exercise.measure, exercise.incrementKg);
   const work = row.sets.filter((s) => s.kind !== 'warmup');
+  const main = work.filter((s) => s.kind !== 'backoff');
   const untouched = work.length > 0 && work.every((s) => s.completedAt === null);
-  const showSuggestion = !!suggestion && untouched && work.some((s) => s.weightKg !== suggestion);
+  const showSuggestion = !!suggestion && untouched && main.some((s) => s.weightKg !== suggestion);
   const nextWeight = (work.find((s) => s.completedAt === null) ?? work.at(-1))?.weightKg ?? null;
   const barbell = exercise.measure === 'weight_reps';
   const warmup = barbell && nextWeight !== null ? warmupSets(nextWeight, settings.barKg) : [];
@@ -66,7 +68,7 @@ export function ExerciseCard(p: {
     else confirm();
   };
 
-  const accept = () => update((w) => work.reduce((acc, s) =>
+  const accept = () => update((w) => main.reduce((acc, s) =>
     mapSet(acc, s.id, (x) => ({ ...x, weightKg: suggestion, reps: row.target!.min })), w));
 
   const recordText = (id: string) => {
@@ -145,8 +147,16 @@ export function ExerciseCard(p: {
             <button type="button" className="btn" disabled={warmup.length === 0}
               onClick={() => { update((w) => addWarmup(w, row.id, warmup)); setMore(false); }}>Aggiungi riscaldamento</button>
           )}
-          <button type="button" className="btn text-danger" onClick={() => update((w) => removeWorkoutExercise(w, row.id))}>Togli esercizio</button>
+          <button type="button" className="btn text-danger" onClick={() => {
+            if (row.sets.every((s) => s.completedAt === null)) return update((w) => removeWorkoutExercise(w, row.id));
+            setMore(false);
+            setRemoving(true);
+          }}>Togli esercizio</button>
         </Sheet>
+      )}
+      {removing && (
+        <ConfirmSheet title="Togliere l’esercizio?" danger confirm="Togli" text="Le serie che hai già confermato vanno perse."
+          onClose={() => setRemoving(false)} onConfirm={() => update((w) => removeWorkoutExercise(w, row.id))} />
       )}
     </section>
   );

@@ -50,7 +50,7 @@ export function startWorkout(a: {
   template: Template | null; history: Workout[]; bodyweightKg: number | null; now: number;
 }): Workout {
   const exercises = (a.template?.exercises ?? []).map(({ id: _id, exerciseId, ...target }): WorkoutExercise => {
-    const previous = previousSets(a.history, exerciseId).filter((s) => s.kind === 'normal');
+    const previous = working(previousSets(a.history, exerciseId));
     const sets = Array.from({ length: target.sets }, (_, i) => freshSet(previous[i] ?? previous.at(-1)));
     return { id: newId(), exerciseId, target: target as Target, note: '', sets };
   });

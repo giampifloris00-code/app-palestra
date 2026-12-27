@@ -29,8 +29,8 @@ export function useDocument<T>(key: string, load: () => Promise<T | undefined>, 
     if (next === latest.current) return;
     latest.current = next;
     setDoc(next);
-    guardSave(() => saveRef.current(next));
-  }, []);
+    guardSave(key, () => saveRef.current(next));
+  }, [key]);
 
   return [doc, update] as const;
 }

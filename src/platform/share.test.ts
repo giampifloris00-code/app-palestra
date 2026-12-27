@@ -16,6 +16,10 @@ test('se il JSON non è accettato prova come testo', async () => {
   withShare(share as never, ['text/plain']);
   expect(await shareFile('b.json', '{}')).toBe('shared');
 });
+test('se la condivisione fallisce non risulta fatta', async () => {
+  withShare(async () => { throw new DOMException('no', 'NotAllowedError'); });
+  await expect(shareFile('b.json', '{}')).rejects.toThrow();
+});
 test('annullare non è un errore', async () => {
   withShare(async () => { throw new DOMException('no', 'AbortError'); });
   expect(await shareFile('b.json', '{}')).toBe('cancelled');

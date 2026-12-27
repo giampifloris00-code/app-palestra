@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { selectableExercises } from '../../db/repositories';
+import { archivedExercises, restoreExercise, selectableExercises } from '../../db/repositories';
 import { DISCIPLINE_LABELS, fold } from '../../domain/labels';
 import type { Discipline } from '../../domain/types';
 import { ExerciseEditor } from './ExerciseEditor';
@@ -9,15 +9,18 @@ const FILTERS = ['tutti', ...Object.keys(DISCIPLINE_LABELS)] as ('tutti' | Disci
 
 export function ExercisePicker({ onPick }: { onPick(id: string): void }) {
   const exercises = useLiveQuery(selectableExercises);
+  const archived = useLiveQuery(archivedExercises);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'tutti' | Discipline>('tutti');
   const [creating, setCreating] = useState(false);
-  if (!exercises) return null;
+  if (!exercises || !archived) return null;
 
   const words = fold(query).split(/\s+/);
   const found = exercises.filter((e) =>
     (filter === 'tutti' || e.disciplines.includes(filter)) && words.every((w) => fold(e.name).includes(w)));
-  const exact = exercises.some((e) => fold(e.name) === fold(query));
+  const deleted = query.trim() ? archived.filter((e) => words.every((w) => fold(e.name).includes(w))) : [];
+  // Ricrearlo con lo stesso nome spezzerebbe lo storico: si offre di ripristinarlo.
+  const exact = [...exercises, ...deleted].some((e) => fold(e.name) === fold(query));
 
   if (creating)
     return <ExerciseEditor initialName={query.trim()} onSaved={onPick} onCancel={() => setCreating(false)} />;
@@ -45,6 +48,11 @@ export function ExercisePicker({ onPick }: { onPick(id: string): void }) {
         ))}
       </ul>
       {found.length === 0 && <p className="empty">Nessun esercizio trovato.</p>}
+      {deleted.map((e) => (
+        <button key={e.id} type="button" className="btn" onClick={() => void restoreExercise(e.id).then(() => onPick(e.id))}>
+          Ripristina “{e.name}”
+        </button>
+      ))}
       {!exact && (
         <button type="button" className="btn" onClick={() => setCreating(true)}>
           {query.trim() ? `Crea “${query.trim()}”` : 'Crea un esercizio'}

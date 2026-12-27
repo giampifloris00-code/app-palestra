@@ -4,16 +4,16 @@ import { dayKey } from '../../domain/dates';
 import { finishWorkout, startWorkout } from '../../domain/session';
 import type { Template, Workout } from '../../domain/types';
 import { keepAwake } from '../../platform/wakeLock';
-import { primeSound } from '../../platform/sound';
-import { guardSave } from '../../ui/saveError';
+import { primeSound, resumeSound } from '../../platform/sound';
+import { guardSave, trySave } from '../../ui/saveError';
 
 interface ActiveWorkout {
   /** `undefined` durante il caricamento, `null` se non c'è una sessione aperta. */
   workout: Workout | null | undefined;
   start(template: Template | null): Promise<void>;
   update(fn: (w: Workout) => Workout): void;
-  /** Restituisce l'id salvato, o `null` se non c'era nulla da salvare. */
-  finish(): string | null;
+  /** Restituisce l'id salvato, o `null` se il salvataggio non è riuscito: in quel caso la sessione resta aperta. */
+  finish(): Promise<string | null>;
   discard(): void;
 }
 
@@ -39,7 +39,11 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) return;
     document.addEventListener('click', primeSound);
-    return () => document.removeEventListener('click', primeSound);
+    document.addEventListener('visibilitychange', resumeSound);
+    return () => {
+      document.removeEventListener('click', primeSound);
+      document.removeEventListener('visibilitychange', resumeSound);
+    };
   }, [open]);
 
   const api = useMemo(() => ({
@@ -51,7 +55,7 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
         const bodyweight = await latestBodyweight(dayKey(now));
         const w = startWorkout({ template, history: await finishedWorkouts(), bodyweightKg: bodyweight?.kg ?? null, now });
         put(w);
-        guardSave(() => saveWorkout(w));
+        guardSave(w.id, () => saveWorkout(w));
       } finally {
         starting.current = false;
       }
@@ -61,20 +65,21 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
       const next = fn(latest.current);
       if (next === latest.current) return;
       put(next);
-      guardSave(() => saveWorkout(next));
+      guardSave(next.id, () => saveWorkout(next));
     },
-    finish() {
+    async finish() {
       const done = latest.current && finishWorkout(latest.current, Date.now());
       if (!done) return null;
+      // Prima si salva, poi si chiude: questa può essere l'unica copia aggiornata.
+      if (!(await trySave(done.id, () => saveWorkout(done)))) return null;
       put(null);
-      guardSave(() => saveWorkout(done));
       return done.id;
     },
     discard() {
       const w = latest.current;
       if (!w) return;
       put(null);
-      guardSave(() => deleteWorkout(w.id));
+      guardSave(w.id, () => deleteWorkout(w.id));
     },
   }), [put]);
 

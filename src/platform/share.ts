@@ -19,7 +19,7 @@ export async function shareFile(name: string, text: string): Promise<'shared' | 
       return 'shared';
     } catch (e) {
       if (isAbort(e)) return 'cancelled';
-      break;
+      throw e; // meglio riprovare che segnare come fatto un backup incerto
     }
   }
   download(name, text);

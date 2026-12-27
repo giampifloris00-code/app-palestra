@@ -15,7 +15,22 @@ export function primeSound(): void {
   }
 }
 
+/** Tornando nell'app dopo averne usata un'altra, iOS può aver sospeso l'audio. */
+export function resumeSound(): void {
+  if (context && context.state !== 'running') void context.resume().catch(() => {});
+}
+
+const LATE_MS = 1500;
+
 export function playRestDone(): void {
+  if (!context) return;
+  if (context.state === 'running') return playTones();
+  // Da sospeso i suoni resterebbero in coda fino al tocco successivo, anche minuti dopo.
+  const asked = Date.now();
+  void context.resume().then(() => { if (Date.now() - asked < LATE_MS) playTones(); }, () => {});
+}
+
+function playTones(): void {
   if (!context) return;
   const start = context.currentTime + 0.02;
   [880, 880, 1320].forEach((frequency, i) => {

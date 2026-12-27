@@ -29,6 +29,12 @@ describe('avvio', () => {
     const w = startWorkout({ template: aTemplate('squat', { sets: 4 }), history: [lastTime], bodyweightKg: null, now: NOW });
     expect(values(w.exercises[0]!.sets)[3]).toEqual([92.5, 4]);
   });
+  test('ripropone anche back-off e cedimento, con il loro peso', () => {
+    const before = aWorkout({ exercises: [aWorkoutExercise('panca', [
+      aSet({ weightKg: 100, reps: 1 }), aSet({ kind: 'backoff', weightKg: 80, reps: 5 }), aSet({ kind: 'failure', weightKg: 70, reps: 12 })])] });
+    const w = startWorkout({ template: aTemplate('panca', { sets: 3 }), history: [before], bodyweightKg: null, now: NOW });
+    expect(w.exercises[0]!.sets.map((s) => [s.kind, s.weightKg])).toEqual([['normal', 100], ['backoff', 80], ['failure', 70]]);
+  });
   test('senza storico i valori sono vuoti', () => {
     const w = startWorkout({ template: aTemplate('squat', { sets: 2 }), history: [], bodyweightKg: null, now: NOW });
     expect(values(w.exercises[0]!.sets)).toEqual([[null, null], [null, null]]);

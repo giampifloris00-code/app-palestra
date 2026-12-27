@@ -1,10 +1,14 @@
 import { capitalize } from '../../domain/labels';
+import { dayKey } from '../../domain/dates';
+import { useNow } from '../../ui/useNow';
 import { BackupReminder } from './BackupReminder';
 import { StartCard } from './StartCard';
 import { BodyweightCard } from './BodyweightCard';
 
 export function TodayScreen() {
-  const date = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const now = useNow(60_000); // l'app può restare aperta fino al giorno dopo
+  const today = dayKey(now);
+  const date = new Date(now).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
     <main className="screen">
       <header className="screen-head">
@@ -14,7 +18,7 @@ export function TodayScreen() {
         </a>
       </header>
       <StartCard />
-      <BodyweightCard />
+      <BodyweightCard key={today} today={today} />
       <BackupReminder />
     </main>
   );

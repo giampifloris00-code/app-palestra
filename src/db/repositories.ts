@@ -54,6 +54,14 @@ export async function selectableExercises(): Promise<Exercise[]> {
   return all.sort((a, b) => a.name.localeCompare(b.name, 'it'));
 }
 
+export async function archivedExercises(): Promise<Exercise[]> {
+  return db.exercises.filter((e) => e.archived).toArray();
+}
+
+export async function restoreExercise(id: string): Promise<void> {
+  await db.exercises.update(id, { archived: false });
+}
+
 export async function saveTemplate(t: Template): Promise<void> {
   await db.templates.put(t);
 }

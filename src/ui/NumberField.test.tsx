@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -37,7 +37,25 @@ test('il testo non valido resta visibile, segnalato e non salvato', async () => 
   await userEvent.type(input, '9,,');
   expect(input.value).toBe('9,,');
   expect(input.getAttribute('aria-invalid')).toBe('true');
-  expect(onChange).toHaveBeenLastCalledWith(9);
+  // Torna il valore di prima, non il pezzo "9" ancora valido.
+  expect(onChange).toHaveBeenLastCalledWith(8);
+});
+
+test('segnala quando il testo sullo schermo non è valido', async () => {
+  const onInvalid = vi.fn();
+  const { input } = setup({ value: 80, max: 400, onInvalid });
+  await userEvent.type(input, '805');
+  expect(onInvalid).toHaveBeenLastCalledWith(true);
+  await userEvent.type(input, '{Backspace}', { initialSelectionStart: 3, initialSelectionEnd: 3 });
+  expect(onInvalid).toHaveBeenLastCalledWith(false);
+});
+
+test('toccando il campo si seleziona tutto, anche se il tocco sposta il cursore', async () => {
+  const { input } = setup({ value: 90 });
+  input.focus();
+  input.setSelectionRange(2, 2); // come fa iOS dopo il focus
+  fireEvent.click(input);
+  expect([input.selectionStart, input.selectionEnd]).toEqual([0, 2]);
 });
 
 test('rispetta limiti, numeri interi e campi obbligatori', async () => {

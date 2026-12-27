@@ -3,7 +3,7 @@ import { EXERCISES } from '../data/exercises';
 import { aTemplate, aWorkout, aWorkoutExercise, anExercise, aSet } from '../test-utils';
 import { db } from './db';
 import {
-  deleteTemplate, deleteWorkout, finishedWorkouts, getActiveWorkout, getSettings, latestBodyweight, removeExercise,
+  archivedExercises, deleteTemplate, deleteWorkout, restoreExercise, finishedWorkouts, getActiveWorkout, getSettings, latestBodyweight, removeExercise,
   saveBodyweight, saveExercise, saveSettings, saveTemplate, saveWorkout, seedCatalog, selectableExercises,
 } from './repositories';
 
@@ -56,6 +56,9 @@ test('un esercizio del catalogo eliminato non ricompare', async () => {
   await removeExercise('burpees');
   await seedCatalog();
   expect((await selectableExercises()).some((e) => e.id === 'burpees')).toBe(false);
+  expect((await archivedExercises()).map((e) => e.id)).toEqual(['burpees']);
+  await restoreExercise('burpees');
+  expect((await selectableExercises()).some((e) => e.id === 'burpees')).toBe(true);
 });
 
 test('gli esercizi selezionabili sono in ordine alfabetico', async () => {

@@ -2,8 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { saveTemplate } from '../../db/repositories';
 import { go } from '../../ui/route';
+import { useActiveWorkout } from './ActiveWorkout';
 
 export function TemplatesScreen() {
+  const { workout } = useActiveWorkout();
   const data = useLiveQuery(async () => {
     const names = new Map((await db.exercises.toArray()).map((e) => [e.id, e.name]));
     const templates = await db.templates.toArray();
@@ -23,6 +25,7 @@ export function TemplatesScreen() {
         <h1>Allenamento</h1>
         <a className="btn small-btn" href="#/esercizi">Esercizi</a>
       </header>
+      {workout && <button type="button" className="btn primary" onClick={() => go('/sessione')}>Riprendi allenamento</button>}
       {data?.length === 0 && (
         <p className="empty">Crea la prima scheda con gli esercizi, le serie e i recuperi che usi di solito.</p>
       )}

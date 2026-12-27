@@ -2,13 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../../db/db';
 import { latestBodyweight, saveBodyweight } from '../../db/repositories';
-import { dayKey } from '../../domain/dates';
 import { formatKg } from '../../domain/numbers';
 import { guardSave } from '../../ui/saveError';
 import { NumberField } from '../../ui/NumberField';
+import { useActiveWorkout } from '../workout/ActiveWorkout';
 
-export function BodyweightCard() {
-  const today = dayKey(Date.now());
+export function BodyweightCard({ today }: { today: string }) {
+  const { update } = useActiveWorkout();
   const saved = useLiveQuery(async () => ({
     today: (await db.bodyweights.get(today))?.kg ?? null, last: await latestBodyweight(),
   }), [today]);
@@ -17,7 +17,8 @@ export function BodyweightCard() {
   const value = draft === undefined ? saved.today : draft;
   const save = () => {
     if (value === null) return;
-    guardSave(() => saveBodyweight({ date: today, kg: value }).then(() => setDraft(undefined)));
+    update((w) => ({ ...w, bodyweightKg: value }));
+    guardSave('peso', () => saveBodyweight({ date: today, kg: value }).then(() => setDraft(undefined)));
   };
   return (
     <section className="card" aria-label="Peso corporeo">

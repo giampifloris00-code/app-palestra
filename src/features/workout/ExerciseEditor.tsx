@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { removeExercise, saveExercise, selectableExercises } from '../../db/repositories';
+import { archivedExercises, removeExercise, saveExercise, selectableExercises } from '../../db/repositories';
 import { MUSCLES } from '../../domain/history';
 import { DISCIPLINE_LABELS, fold, MEASURE_LABELS, muscleLabel } from '../../domain/labels';
 import type { Discipline, Exercise, Measure, Muscle } from '../../domain/types';
@@ -39,6 +39,8 @@ export function ExerciseEditor(p: { exercise?: Exercise; initialName?: string; o
     if (e.primary.length === 0) return setError('Scegli almeno un muscolo principale.');
     if ((await selectableExercises()).some((x) => x.id !== e.id && fold(x.name) === fold(name)))
       return setError('Esiste già un esercizio con questo nome.');
+    if ((await archivedExercises()).some((x) => x.id !== e.id && fold(x.name) === fold(name)))
+      return setError('Hai eliminato un esercizio con questo nome: cercalo nell’elenco e ripristinalo.');
     await saveExercise({ ...e, name });
     p.onSaved(e.id);
   };

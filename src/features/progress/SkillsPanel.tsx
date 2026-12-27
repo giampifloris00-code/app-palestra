@@ -10,7 +10,7 @@ import type { ProgressData } from './useProgressData';
 
 function SkillSheet({ skill, initial, holds, onClose }: { skill: Skill; initial: SkillProgress; holds(level: number): boolean; onClose(): void }) {
   const [progress, setProgress] = useState(initial);
-  const change = (p: SkillProgress) => { setProgress(p); guardSave(() => saveSkill(p)); };
+  const change = (p: SkillProgress) => { setProgress(p); guardSave(`skill:${p.skillId}`, () => saveSkill(p)); };
   const level = progress.level;
   const target = progress.targets[level] ?? skill.levels[level]!;
   const setTarget = (patch: { sets?: number; amount?: number }) =>
@@ -61,7 +61,7 @@ export function SkillsPanel({ data }: { data: ProgressData }) {
             </div>
             {s.completed && <p className="record">Skill completata</p>}
             {s.canAdvance && next && (
-              <button type="button" className="btn primary" onClick={() => guardSave(() => saveSkill({ ...progress, level: s.level + 1 }))}>
+              <button type="button" className="btn primary" onClick={() => guardSave(`skill:${progress.skillId}`, () => saveSkill({ ...progress, level: s.level + 1 }))}>
                 Passa a {next.name}
               </button>
             )}

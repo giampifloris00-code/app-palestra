@@ -22,8 +22,13 @@ test.each([
 test('senza RPE obiettivo bastano le ripetizioni', () => {
   expect(suggestNextWeight(aTarget({ max: 8 }), sets([8, 8, 8], null), 'weight_reps', 2.5)).toBe(92.5);
 });
-test('con pesi diversi parte dal minore', () => {
-  expect(suggestNextWeight(target, [...sets([8, 8]), ...sets([8], 8, 85)], 'weight_reps', 2.5)).toBe(87.5);
+test('con pesi diversi non propone nulla: potrebbe essere un calo', () => {
+  expect(suggestNextWeight(target, [...sets([8, 8]), ...sets([8], 8, 85)], 'weight_reps', 2.5)).toBeNull();
+});
+test('i back-off non abbassano la proposta e non contano tra le serie', () => {
+  const backoff = sets([8, 8, 8], 7, 72.5).map((s) => ({ ...s, kind: 'backoff' as const }));
+  expect(suggestNextWeight(target, [...sets([8, 8, 8]), ...backoff], 'weight_reps', 2.5)).toBe(92.5);
+  expect(suggestNextWeight(target, [...sets([8]), ...backoff], 'weight_reps', 2.5)).toBeNull();
 });
 test('non riguarda gli esercizi senza peso', () => {
   expect(suggestNextWeight(target, sets([8, 8, 8]), 'bodyweight_reps', 2.5)).toBeNull();
