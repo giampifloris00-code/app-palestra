@@ -171,6 +171,7 @@ test('allenamento libero, ripreso da Oggi e terminato', async ({ page }) => {
   await page.getByRole('button', { name: 'Riprendi allenamento' }).click();
   await page.getByRole('button', { name: 'Termina' }).click();
   await page.getByRole('button', { name: 'Salva allenamento' }).click();
+  await expect(page.getByRole('region', { name: 'Tuck planche' }).getByLabel('Secondi serie 1')).toHaveValue('12');
   await expect(timer(page)).toHaveCount(0);
   await page.getByRole('link', { name: 'Oggi' }).click();
   await expect(page.getByRole('button', { name: 'Allenamento libero' })).toBeVisible();

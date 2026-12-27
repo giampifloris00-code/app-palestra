@@ -82,7 +82,7 @@ export function SessionScreen() {
             ? 'Non hai confermato nessuna serie: non c’è nulla da salvare.'
             : `Salvi ${done} serie.${sets.length > done ? ` Le ${sets.length - done} non confermate vengono tolte.` : ''}`}</p>
           {done > 0 && (
-            <button type="button" className="btn primary" onClick={() => { if (finish()) go('/oggi'); }}>Salva allenamento</button>
+            <button type="button" className="btn primary" onClick={() => { const id = finish(); if (id) go(`/storico/${id}`); }}>Salva allenamento</button>
           )}
           <button type="button" className="btn text-danger" onClick={() => { discard(); go('/oggi'); }}>Scarta allenamento</button>
         </Sheet>

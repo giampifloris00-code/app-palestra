@@ -72,7 +72,7 @@ export const EXERCISES: Exercise[] = [
     One leg front lever | do | ad av
     Straddle front lever | do | ad av gl
     Full front lever | do | ad av gl
-    Skin the cat hold | sp do | av
+    Tenuta skin the cat | sp do | av
     Tuck back lever | sp do | bi lo
     Advanced tuck back lever | sp do | bi lo
     Straddle back lever | sp do | bi lo gl

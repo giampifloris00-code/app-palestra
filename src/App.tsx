@@ -6,6 +6,9 @@ import { RestBar } from './features/workout/RestBar';
 import { SessionScreen } from './features/workout/SessionScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { TodayScreen } from './features/today/TodayScreen';
+import { ExerciseProgress } from './features/progress/ExerciseProgress';
+import { ProgressScreen } from './features/progress/ProgressScreen';
+import { WorkoutDetail } from './features/progress/WorkoutDetail';
 import { TabBar } from './ui/TabBar';
 import { useSaveFailed } from './ui/saveError';
 import { useHashRoute } from './ui/route';
@@ -20,13 +23,14 @@ function Placeholder({ title, text }: { title: string; text: string }) {
 }
 
 function Screen({ path }: { path: string }) {
-  const [, section, id] = path.split('/');
+  const [, section, id, detail] = path.split('/');
   switch (section) {
     case 'allenamento': return <TemplatesScreen />;
     case 'scheda': return <TemplateEditor key={id} id={id ?? ''} />;
     case 'sessione': return <SessionScreen />;
     case 'esercizi': return <ExercisesScreen />;
-    case 'progressi': return <Placeholder title="Progressi" text="Ancora nessun dato" />;
+    case 'progressi': return id === 'esercizio' ? <ExerciseProgress key={detail} id={detail ?? ''} /> : <ProgressScreen tab={id} />;
+    case 'storico': return <WorkoutDetail key={id} id={id ?? ''} />;
     case 'nutrizione':
       return <Placeholder title="Nutrizione" text="Arriva nella fase 2: diario, scanner e fabbisogno calcolato sui tuoi dati." />;
     case 'impostazioni': return <SettingsScreen />;
@@ -34,7 +38,7 @@ function Screen({ path }: { path: string }) {
   }
 }
 
-const TAB_OF: Record<string, string> = { scheda: '/allenamento', esercizi: '/allenamento', sessione: '/allenamento', impostazioni: '/oggi' };
+const TAB_OF: Record<string, string> = { scheda: '/allenamento', esercizi: '/allenamento', sessione: '/allenamento', storico: '/progressi', impostazioni: '/oggi' };
 
 export function App() {
   const { path } = useHashRoute();

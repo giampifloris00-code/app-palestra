@@ -20,7 +20,7 @@ export const SKILLS: Skill[] = [
   skill('front-lever', 'Front lever',
     ['Tuck front lever', 'Advanced tuck front lever', 'One leg front lever', 'Straddle front lever', 'Full front lever']),
   skill('back-lever', 'Back lever',
-    ['Skin the cat hold', 'Tuck back lever', 'Advanced tuck back lever', 'Straddle back lever', 'Full back lever']),
+    ['Tenuta skin the cat', 'Tuck back lever', 'Advanced tuck back lever', 'Straddle back lever', 'Full back lever']),
   skill('verticale', 'Verticale',
     ['Verticale al muro petto al muro', 'Verticale al muro', 'Verticale libera', 'Verticale libera stretta', 'Verticale a un braccio assistita']),
   skill('piegamenti-in-verticale', 'Piegamenti in verticale',
