@@ -21,7 +21,7 @@ function niceTicks(min: number, max: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
 }
 
-export function LineChart({ points, unit, label }: { points: ChartPoint[]; unit: string; label: string }) {
+export function LineChart({ points, unit, label, format = formatKg }: { points: ChartPoint[]; unit: string; label: string; format?(n: number): string }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(340);
   const [picked, setPicked] = useState<number | null>(null);
@@ -49,7 +49,7 @@ export function LineChart({ points, unit, label }: { points: ChartPoint[]; unit:
   const index = Math.min(picked ?? points.length - 1, points.length - 1);
   const current = points[index]!;
   const withYear = t1 - t0 > 300 * DAY || new Date(t0).getFullYear() !== new Date(t1).getFullYear();
-  const text = (p: ChartPoint) => `${formatKg(p.value)} ${unit}`.trim();
+  const text = (p: ChartPoint) => `${format(p.value)} ${unit}`.trim();
 
   const pick = (e: PointerEvent<SVGSVGElement>) => {
     const px = e.clientX - e.currentTarget.getBoundingClientRect().left;

@@ -1,10 +1,11 @@
-import { formatKg } from '../../domain/numbers';
+import { formatEstimate, formatKg } from '../../domain/numbers';
 import { sbdSummary, streetliftingSummary, type LiftSummary } from '../../domain/totals';
 import type { Exercise } from '../../domain/types';
 import { Stat } from '../../ui/Stat';
 import type { ProgressData } from './useProgressData';
 
 const kg = (n: number | null, sign = false) => (n === null ? '–' : `${sign && n > 0 ? '+' : ''}${formatKg(n)}`);
+const estimate = (n: number | null, sign = false) => (n === null ? '–' : `${sign && n > 0 ? '+' : ''}${formatEstimate(n)}`);
 const joinIt = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`);
 
 function Missing({ lifts, exercises }: { lifts: LiftSummary[]; exercises: Exercise[] }) {
@@ -27,7 +28,7 @@ function Lifts({ lifts, exercises }: { lifts: LiftSummary[]; exercises: Exercise
           <li key={l.exerciseId}>
             <a className="list-item lift" href={`#/progressi/esercizio/${l.exerciseId}`}>
               <span>{e?.name}<small>Reale {kg(l.actual, added)} kg</small></span>
-              <strong>{kg(l.estimated, added)}<small>kg stimati</small></strong>
+              <strong>{estimate(l.estimated, added)}<small>kg stimati</small></strong>
               <b className="chevron" aria-hidden="true">›</b>
             </a>
           </li>
@@ -44,8 +45,8 @@ export function SbdPanel({ data }: { data: ProgressData }) {
   return (
     <>
       <div className="stats">
-        <Stat label="Totale stimato" value={kg(s.total)} unit="kg" />
-        <Stat label="DOTS" value={s.dots === null ? '–' : s.dots.toLocaleString('it-IT', { maximumFractionDigits: 1 })} />
+        <Stat label="Totale stimato" value={estimate(s.total)} unit="kg" />
+        <Stat label="DOTS" value={s.dots === null ? '–' : formatEstimate(s.dots)} />
       </div>
       <Missing lifts={s.lifts} exercises={data.exercises} />
       {s.total !== null && s.dots === null && (
@@ -62,7 +63,7 @@ export function StreetliftingPanel({ data }: { data: ProgressData }) {
   return (
     <>
       <div className="stats">
-        <Stat label="Totale stimato" value={kg(s.total)} unit="kg" />
+        <Stat label="Totale stimato" value={estimate(s.total)} unit="kg" />
         <Stat label="Rapporto con il peso" value={s.ratio === null ? '–' : s.ratio.toLocaleString('it-IT', { maximumFractionDigits: 2 })} unit="×" />
       </div>
       <Missing lifts={s.lifts} exercises={data.exercises} />

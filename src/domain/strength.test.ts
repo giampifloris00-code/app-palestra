@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { dayKey, weekStart } from './dates';
 import { dots } from './dots';
-import { formatKg, parseDecimal } from './numbers';
+import { formatEstimate, formatKg, parseDecimal } from './numbers';
 import { effectiveReps, estimateAddedMax, estimateOneRepMax, loadKg } from './strength';
 import type { WorkoutSet } from './types';
 
@@ -27,6 +27,11 @@ describe('numeri', () => {
     expect(formatKg(36.66666)).toBe('36,7');
     expect(formatKg(1.25)).toBe('1,25');
   });
+});
+
+test('le stime hanno un solo decimale: di più fingerebbe precisione', () => {
+  expect(formatEstimate(175.75)).toBe('175,8');
+  expect(formatEstimate(120)).toBe('120');
 });
 
 describe('massimale stimato', () => {

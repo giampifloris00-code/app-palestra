@@ -10,4 +10,9 @@ npm test            # test dei calcoli e dei dati
 npm run build && npm run e2e   # test nel browser
 ```
 
+Per installarla e provarla sul telefono: `docs/prova-su-iphone.md`.
+Il formato del backup è descritto in `docs/formato-backup.md`.
+
+Per pubblicarla, in GitHub: Settings > Pages > Source: **GitHub Actions**. Ogni modifica su `main` viene pubblicata se tutti i test passano.
+
 Design e piano sono in `docs/superpowers/`.
