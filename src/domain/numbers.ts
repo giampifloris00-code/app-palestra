@@ -15,3 +15,9 @@ export function formatKg(n: number): string {
 export function formatEstimate(n: number): string {
   return n.toLocaleString('it-IT', { maximumFractionDigits: 1, useGrouping: false });
 }
+
+/** Calorie e macro: interi, con il punto delle migliaia. */
+export function formatWhole(n: number): string {
+  // `|| 0` toglie il meno da −0
+  return (Math.round(n) || 0).toLocaleString('it-IT', { useGrouping: 'always' });
+}

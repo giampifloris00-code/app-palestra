@@ -117,10 +117,11 @@ export async function removeEntry(id: string): Promise<void> {
   await db.diary.delete(id);
 }
 
-/** Copia un giorno, o un suo pasto, aggiungendolo a quello che c'è già. */
+/** Copia un giorno, o un suo pasto, solo nei pasti ancora vuoti: due tocchi non creano doppioni. */
 export async function copyDay(from: string, to: string, meal?: Meal): Promise<void> {
   await db.transaction('rw', db.diary, async () => {
-    const entries = (await entriesOf(from)).filter((e) => meal === undefined || e.meal === meal);
+    const filled = new Set((await entriesOf(to)).map((e) => e.meal));
+    const entries = (await entriesOf(from)).filter((e) => (meal === undefined || e.meal === meal) && !filled.has(e.meal));
     const now = Date.now();
     await db.diary.bulkAdd(entries.map((e, i) => ({ ...e, id: crypto.randomUUID(), date: to, createdAt: now + i })));
   });

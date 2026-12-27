@@ -1,6 +1,7 @@
+import { aProfile } from '../test-utils';
 import { describe, expect, test } from 'vitest';
 import { addDays } from './dates';
-import { bmr, dailyTarget, expenditure, trend, workoutKcal } from './energy';
+import { energyOn, bmr, dailyTarget, expenditure, trend, workoutKcal } from './energy';
 import type { NutritionProfile } from './types';
 
 const profile: NutritionProfile = {
@@ -97,4 +98,16 @@ describe('consumo dai dati', () => {
 
 test('calorie dell’allenamento, solo informative', () => {
   expect(workoutKcal(80, 60)).toBe(400);
+});
+
+test('l’obiettivo di un giorno passato usa solo ciò che si sapeva allora', () => {
+  const profile = aProfile({ goal: 'mantenere' });
+  const weights = [{ date: '2026-01-05', kg: 80 }, { date: '2026-02-20', kg: 70 }];
+  const data = { profile, sex: 'M' as const, weights, days: [] };
+  expect(energyOn(data, '2026-01-10')!.target.protein).toBeCloseTo(160);
+  expect(energyOn(data, '2026-03-01')!.target.protein).toBeLessThan(160);
+  expect(energyOn(data, '2026-01-01')!.target.protein).toBeCloseTo(160);
+  expect(energyOn({ ...data, weights: [] }, '2026-01-10')).toBeNull();
+  expect(energyOn({ ...data, sex: null }, '2026-01-10')).toBeNull();
+  expect(energyOn({ ...data, profile: null }, '2026-01-10')).toBeNull();
 });

@@ -249,3 +249,25 @@ a.chip[aria-current] { background: var(--text); color: var(--bg); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .card-head h2 a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Nutrizione */
+.day-title { font-size: 22px; text-align: center; }
+.big { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; }
+.big-link { text-decoration: none; min-height: 44px; }
+.macro-grid { gap: 12px 16px; }
+.macro p { font-size: 15px; color: var(--muted); }
+.macro p b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.macro > i { display: block; height: 6px; margin-top: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.macro > i > i { display: block; height: 100%; background: var(--blue); border-radius: 0 3px 3px 0; }
+.meal { display: grid; gap: 4px; }
+.meal header { display: flex; align-items: center; gap: 10px; }
+.meal header h2 { flex: 1; }
+.meal header .muted { font-variant-numeric: tabular-nums; }
+.plus { font-size: 30px; font-weight: 400; color: var(--yellow); }
+.entry small { display: inline; }
+.entry b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.plain { border: 0; background: none; padding: 0; justify-self: start; }
+.toggle[aria-pressed='true'] { background: var(--green); color: #00250f; }
+.toggle[aria-pressed='true']::before { content: '✓'; margin-right: 8px; }
+.macros { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 15px; color: var(--muted); }
+.macros strong { flex-basis: 100%; font-size: 26px; color: var(--text); }

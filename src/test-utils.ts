@@ -33,7 +33,7 @@ export const anExercise = (p: Partial<Exercise> = {}): Exercise => ({
 
 export const nutrients = (kcal = 100, p: Partial<Nutrients> = {}): Nutrients => ({ kcal, protein: 5, carbs: 10, fat: 3, fiber: 1, ...p });
 
-export const aFood = (p: Partial<Food> = {}): Food => ({
+export const aFood = (p: Partial<Food & { synonyms: string[] }> = {}): Food => ({
   id: id(), name: 'Alimento', brand: null, source: 'proprio', barcode: null, per100: nutrients(), portions: [], recipe: null,
   archived: false, updatedAt: 0, ...p,
 });

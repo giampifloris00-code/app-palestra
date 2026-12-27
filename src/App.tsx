@@ -5,6 +5,7 @@ import { TemplatesScreen } from './features/workout/TemplatesScreen';
 import { ActiveWorkoutProvider } from './features/workout/ActiveWorkout';
 import { RestBar } from './features/workout/RestBar';
 import { SessionScreen } from './features/workout/SessionScreen';
+import { DiaryScreen } from './features/nutrition/DiaryScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { TodayScreen } from './features/today/TodayScreen';
 import { ExerciseProgress } from './features/progress/ExerciseProgress';
@@ -15,15 +16,6 @@ import { UpdateBanner } from './ui/UpdateBanner';
 import { useSaveFailed } from './ui/saveError';
 import { useHashRoute } from './ui/route';
 
-function Placeholder({ title, text }: { title: string; text: string }) {
-  return (
-    <main className="screen">
-      <header className="screen-head"><h1>{title}</h1></header>
-      <p className="empty">{text}</p>
-    </main>
-  );
-}
-
 function Screen({ path }: { path: string }) {
   const [, section, id, detail] = path.split('/');
   switch (section) {
@@ -33,8 +25,7 @@ function Screen({ path }: { path: string }) {
     case 'esercizi': return <ExercisesScreen />;
     case 'progressi': return id === 'esercizio' ? <ExerciseProgress key={detail} id={detail ?? ''} /> : <ProgressScreen tab={id} />;
     case 'storico': return <WorkoutDetail key={id} id={id ?? ''} />;
-    case 'nutrizione':
-      return <Placeholder title="Nutrizione" text="Arriva nella fase 2: diario, scanner e fabbisogno calcolato sui tuoi dati." />;
+    case 'nutrizione': return <DiaryScreen key={id} day={id} />;
     case 'impostazioni': return <SettingsScreen />;
     default: return <TodayScreen />;
   }

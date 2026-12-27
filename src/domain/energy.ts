@@ -138,3 +138,27 @@ export function dailyTarget(p: NutritionProfile, sex: Sex, kg: number, expenditu
 export function workoutKcal(kg: number, minutes: number): number {
   return (TRAINING_MET * kg * minutes) / 60;
 }
+
+export interface EnergyData {
+  profile: NutritionProfile | null;
+  sex: Sex | null;
+  weights: BodyweightEntry[];
+  days: CompleteDay[];
+}
+
+export interface Energy {
+  /** Peso di tendenza a quella data. */
+  kg: number;
+  expenditure: Expenditure;
+  target: DailyTarget;
+}
+
+/** Consumo e obiettivo per un giorno, con i soli dati fino a quel giorno: il passato non cambia a ogni pesata. */
+export function energyOn({ profile, sex, weights, days }: EnergyData, date: string): Energy | null {
+  if (!profile || !sex || weights.length === 0) return null;
+  const known = weights.filter((w) => w.date <= date);
+  const used = known.length > 0 ? known : sorted(weights).slice(0, 1);
+  const spent = expenditure({ profile, sex, weights: used, days: days.filter((d) => d.date <= date), today: date })!;
+  const kg = trend(used).at(-1)!.kg;
+  return { kg, expenditure: spent, target: dailyTarget(profile, sex, kg, spent.kcal, Number(date.slice(0, 4)) - profile.birthYear) };
+}

@@ -9,7 +9,7 @@ test('mostra le quattro schede', async ({ page }) => {
 test('passa da una scheda all’altra', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('navigation').getByRole('link', { name: 'Nutrizione' }).click();
-  await expect(page.getByText('Arriva nella fase 2')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Colazione' })).toBeVisible();
 });
 
 test('si riapre senza rete', async ({ page, context }) => {
