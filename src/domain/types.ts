@@ -115,3 +115,80 @@ export interface Skill {
   name: string;
   levels: SkillLevel[];
 }
+
+export type Meal = 'colazione' | 'pranzo' | 'cena' | 'spuntini';
+
+/** Grammi, tranne `kcal`. Carboidrati al netto delle fibre, come nelle etichette italiane. */
+export interface Nutrients {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  /** `null` se non dichiarata: non è zero. */
+  fiber: number | null;
+}
+
+export interface RecipeItem {
+  foodId: string;
+  name: string;
+  grams: number;
+  per100: Nutrients;
+}
+
+export interface Recipe {
+  items: RecipeItem[];
+  cookedGrams: number | null;
+}
+
+export interface Food {
+  id: string;
+  name: string;
+  brand: string | null;
+  source: 'base' | 'off' | 'proprio';
+  barcode: string | null;
+  per100: Nutrients;
+  portions: { name: string; grams: number }[];
+  recipe: Recipe | null;
+  /** Nascosto dalla ricerca; il diario ha già i propri valori. */
+  archived: boolean;
+  updatedAt: number;
+}
+
+/** Nome e valori sono copiati al momento dell'inserimento: il diario non dipende dagli alimenti. */
+export interface DiaryEntry {
+  id: string;
+  date: string;
+  meal: Meal;
+  foodId: string | null;
+  name: string;
+  grams: number | null;
+  nutrients: Nutrients;
+  createdAt: number;
+}
+
+export interface DiaryDay {
+  date: string;
+  complete: boolean;
+}
+
+export type MealItem = Pick<DiaryEntry, 'foodId' | 'name' | 'grams' | 'nutrients'>;
+
+export interface SavedMeal {
+  id: string;
+  name: string;
+  items: MealItem[];
+}
+
+export type Activity = 1.2 | 1.375 | 1.55 | 1.725;
+
+export interface NutritionProfile {
+  id: 'profilo';
+  birthYear: number;
+  heightCm: number;
+  activity: Activity;
+  goal: 'perdere' | 'mantenere' | 'aumentare';
+  /** Quota del peso corporeo a settimana: 0.005 è lo 0,5%. */
+  weeklyRate: number;
+  proteinPerKg: number;
+  fatPerKg: number;
+}
