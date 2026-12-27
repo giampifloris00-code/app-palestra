@@ -101,3 +101,17 @@ export interface Settings {
   lastBackupAt: number | null;
   firstUseAt: number;
 }
+
+/** `amount` è in secondi o ripetizioni, secondo la misura dell'esercizio. */
+export interface SkillLevel {
+  name: string;
+  exerciseId: string;
+  sets: number;
+  amount: number;
+}
+
+export interface Skill {
+  id: string;
+  name: string;
+  levels: SkillLevel[];
+}
