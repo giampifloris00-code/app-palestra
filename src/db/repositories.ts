@@ -97,6 +97,10 @@ export async function saveBodyweight(e: BodyweightEntry): Promise<void> {
   await db.bodyweights.put(e);
 }
 
+export async function removeBodyweight(date: string): Promise<void> {
+  await db.bodyweights.delete(date);
+}
+
 export async function latestBodyweight(upTo?: string): Promise<BodyweightEntry | undefined> {
   return upTo === undefined
     ? db.bodyweights.orderBy('date').last()
@@ -144,10 +148,11 @@ export async function setComplete(date: string, complete: boolean): Promise<void
 
 /** Un giorno segnato completo ma vuoto è quasi certamente una svista: non conta come digiuno. */
 export async function completeDays(): Promise<CompleteDay[]> {
-  const complete = await db.diaryDays.filter((d) => d.complete).primaryKeys();
+  const complete = new Set(await db.diaryDays.filter((d) => d.complete).primaryKeys());
   const kcal = new Map<string, number>();
-  for (const e of await db.diary.where('date').anyOf(complete).toArray())
-    kcal.set(e.date, (kcal.get(e.date) ?? 0) + e.nutrients.kcal);
+  // Leggere tutto e scartare è molto più veloce che cercare centinaia di date una per una.
+  for (const e of await db.diary.toArray())
+    if (complete.has(e.date)) kcal.set(e.date, (kcal.get(e.date) ?? 0) + e.nutrients.kcal);
   return [...kcal].map(([date, total]) => ({ date, kcal: total }));
 }
 

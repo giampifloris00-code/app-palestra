@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { entry, nutrients, open, profile, set, workout } from './helpers';
+import { entry, nutrients, open, profile, set, settled, workout } from './helpers';
 
 const DAY = 86_400_000;
 const NOW = Date.parse('2026-01-14T12:00:00Z');
@@ -57,4 +57,26 @@ test('le fonti dei dati sono nelle impostazioni', async ({ page }) => {
   await open(page, {}, '/impostazioni');
   await expect(page.getByRole('region', { name: 'Fonti dei dati' })).toContainText('Open Food Facts');
   await expect(page.getByRole('region', { name: 'Fonti dei dati' })).toContainText('USDA');
+});
+
+test('una pesata sbagliata si corregge o si elimina, e se ne aggiunge una passata', async ({ page }) => {
+  await open(page, { ...goal, bodyweights: [{ date: '2026-01-12', kg: 80 }, { date: '2026-01-13', kg: 58 }, { date: '2026-01-14', kg: 90 }] }, '/progressi/peso');
+  const list = page.getByRole('region', { name: 'Pesate' });
+  await list.getByRole('button', { name: /13 gennaio/ }).click();
+  await page.getByLabel('Peso', { exact: true }).fill('80,2');
+  await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await expect(list).toContainText('80,2 kg');
+  await list.getByRole('button', { name: /14 gennaio/ }).click();
+  await page.getByRole('button', { name: 'Elimina' }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await list.getByRole('button', { name: 'Aggiungi una pesata' }).click();
+  await page.getByLabel('Giorno').fill('2026-01-15');
+  await page.getByLabel('Peso', { exact: true }).fill('79,5');
+  await expect(page.getByRole('button', { name: 'Salva', exact: true })).toBeDisabled();
+  await page.getByLabel('Giorno').fill('2026-01-05');
+  await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(3);
+  await settled(page);
+  await page.goto('./#/oggi');
+  await expect(page.getByLabel('Peso di oggi')).toHaveValue('');
 });

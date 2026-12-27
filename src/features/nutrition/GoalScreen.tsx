@@ -158,7 +158,7 @@ export function GoalScreen() {
         </div>
         <p className="muted small">Consigliati: {formatKg(2)} g/kg di proteine e {formatKg(0.9)} di grassi. I carboidrati riempiono il resto.</p>
       </section>
-      <button type="button" className="btn primary" disabled={!energy || !edited} onClick={() => void save()}>Salva obiettivo</button>
+      <button type="button" className="btn primary" disabled={!energy || (!edited && !sex && kg === null)} onClick={() => void save()}>Salva obiettivo</button>
       <p className="muted small">Sono stime per persone sane, non un parere medico.</p>
     </main>
   );

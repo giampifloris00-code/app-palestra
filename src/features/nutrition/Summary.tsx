@@ -17,7 +17,7 @@ function Macro({ label, value, target, atLeast }: { label: string; value: number
   );
 }
 
-export function Summary({ total, energy }: { total: Total; energy: Energy | null }) {
+export function Summary({ total, energy }: { total: Total; energy: Energy | null | undefined }) {
   const t = energy?.target;
   const [amount, words] = t ? remainingText(total.kcal, t.kcal) : [formatWhole(total.kcal), ''];
   return (
@@ -29,7 +29,7 @@ export function Summary({ total, energy }: { total: Total; energy: Energy | null
       ) : (
         <>
           <p><strong className="big">{amount}</strong> kcal</p>
-          <a className="link" href="#/nutrizione/obiettivo">Imposta il tuo obiettivo</a>
+          {energy === null && <a className="link" href="#/nutrizione/obiettivo">Imposta il tuo obiettivo</a>}
         </>
       )}
       <div className="grid2 macro-grid">

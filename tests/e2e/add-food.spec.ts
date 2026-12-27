@@ -129,3 +129,10 @@ test('aggiunta rapida di sole calorie, poi modificata', async ({ page }) => {
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Pranzo' })).toContainText('700 kcal');
 });
+
+test('dice in quale giorno si sta aggiungendo, anche dopo mezzanotte', async ({ page }) => {
+  await open(page, {}, LUNCH);
+  await expect(page.getByRole('main')).toContainText('Oggi, mercoledì 14');
+  await page.clock.fastForward(18 * 3_600_000);
+  await expect(page.getByRole('main')).toContainText('Ieri, mercoledì 14');
+});

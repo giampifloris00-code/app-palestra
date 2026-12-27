@@ -13,5 +13,5 @@ export const KIND_LABELS: Record<SetKind, string> = {
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const muscleLabel = (m: Muscle) => capitalize(m);
 
-/** Per cercare senza badare a maiuscole e accenti. */
-export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+/** Per cercare senza badare a maiuscole, accenti e apostrofi: la tastiera dell'iPhone scrive quello curvo. */
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘ʼ]/g, '\'').toLowerCase().trim();

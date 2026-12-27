@@ -57,3 +57,10 @@ test('dopo tre settimane di dati il consumo viene da ciò che mangi e pesi', asy
   await expect(box).toContainText('2.310 kcal');
   await expect(box).toContainText('Dal 22 dicembre all’11 gennaio: 21 giorni completi, 21 pesate');
 });
+
+test('se manca solo il sesso basta sceglierlo per salvare', async ({ page }) => {
+  await open(page, { nutrition: [profile()], bodyweights: [{ date: '2026-01-10', kg: 80 }] }, '/nutrizione/obiettivo');
+  await page.getByLabel('Sesso').selectOption('M');
+  await page.getByRole('button', { name: 'Salva obiettivo' }).click();
+  await expect(page.getByRole('region', { name: 'Riepilogo' })).toContainText('rimaste di 2.759');
+});

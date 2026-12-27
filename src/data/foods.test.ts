@@ -38,6 +38,8 @@ test('valori noti', () => {
   near('Riso bianco, crudo', 360, 15);
   near('Uovo intero, crudo', 143, 10);
   near('Banana', 89, 5);
+  near('Tè freddo al limone', 35, 10);
+  near('Tè freddo senza zucchero', 1, 1);
   near('Pasta di semola, cruda', 365, 15);
 });
 

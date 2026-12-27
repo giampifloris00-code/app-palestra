@@ -5,6 +5,7 @@ import { trend } from '../../domain/energy';
 import { exerciseHistory } from '../../domain/history';
 import { formatEstimate } from '../../domain/numbers';
 import { LineChart, type ChartPoint } from '../../ui/LineChart';
+import { WeighIns } from './WeighIns';
 import type { ProgressData } from './useProgressData';
 
 const RANGES = [['3 mesi', 3], ['6 mesi', 6], ['12 mesi', 12], ['Tutto', null]] as const;
@@ -71,6 +72,7 @@ export function WeightPanel({ data }: { data: ProgressData }) {
           </>
         ) : <p className="empty">Compare qui dopo il primo allenamento con i pesi.</p>}
       </section>
+      <WeighIns weights={weights!} />
     </>
   );
 }

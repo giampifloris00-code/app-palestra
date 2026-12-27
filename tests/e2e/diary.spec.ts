@@ -104,3 +104,14 @@ test('il futuro si può preparare ma non segnare completo; una data sbagliata po
   await page.goto('./#/nutrizione/2026-99-99');
   await expect(page.getByRole('heading', { name: 'Oggi, mercoledì 14' })).toBeVisible();
 });
+
+test('confermando dopo mezzanotte si segna il giorno di cui si parlava', async ({ page }) => {
+  await open(page, { diary: [entry('Mela', 80)] }, '/nutrizione');
+  await page.getByRole('button', { name: 'Giornata completa' }).click();
+  await page.clock.fastForward(5 * 3_600_000);
+  await page.getByRole('button', { name: 'È completa' }).click();
+  await page.goto('./#/nutrizione/2026-01-14');
+  await expect(page.getByRole('button', { name: 'Giornata completa' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./#/nutrizione/2026-01-15');
+  await expect(page.getByRole('button', { name: 'Giornata completa' })).toHaveAttribute('aria-pressed', 'false');
+});

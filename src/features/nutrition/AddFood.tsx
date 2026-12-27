@@ -1,15 +1,20 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { entriesOf, saveEntries, savedMeals } from '../../db/repositories';
+import { dayKey } from '../../domain/dates';
 import { forGrams, sum } from '../../domain/nutrition';
 import { formatWhole } from '../../domain/numbers';
 import type { DiaryEntry, Food, Meal, MealItem } from '../../domain/types';
 import { trySave } from '../../ui/saveError';
+import { useNow } from '../../ui/useNow';
+import { dayTitle } from './DiaryScreen';
 import { FoodPicker } from './FoodPicker';
 import { FoodSheet } from './FoodSheet';
 import { QuickSheet } from './QuickSheet';
 
 export function AddFood({ date, meal }: { date: string; meal: Meal }) {
+  // L'app può riaprirsi qui il giorno dopo: si vede sempre dove finisce ciò che si aggiunge.
+  const today = dayKey(useNow(60_000));
   const [picked, setPicked] = useState<{ food: Food; grams?: number } | null>(null);
   const [quick, setQuick] = useState(false);
   const [added, setAdded] = useState<{ times: number; text: string }>({ times: 0, text: '' });
@@ -31,7 +36,7 @@ export function AddFood({ date, meal }: { date: string; meal: Meal }) {
       <header className="screen-head"><a className="back" href={`#/nutrizione/${date}`}>Diario</a></header>
       <div>
         <h1>Aggiungi a {meal}</h1>
-        <p className="muted">Finora {formatWhole(total.kcal)} kcal</p>
+        <p className="muted">{dayTitle(date, today)} · finora {formatWhole(total.kcal)} kcal</p>
       </div>
       <p className="added" role="status">{added.text}</p>
       <FoodPicker key={added.times} onPick={(food, grams) => setPicked({ food, grams })}>

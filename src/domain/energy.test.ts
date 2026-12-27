@@ -75,6 +75,19 @@ describe('consumo dai dati', () => {
     const e = run(range(12).map((date) => ({ date, kcal: 2000 })), range(12).map((date) => ({ date, kg: 80 })), addDays(START, 12));
     expect(e).toMatchObject({ basis: 'formula', missing: ['2 giorni di attesa'] });
   });
+  test('pesate tutte in pochi giorni non bastano: la bilancia oscilla più di quanto si dimagrisce', () => {
+    const days = range(21).map((date) => ({ date, kcal: 2700 }));
+    const weights = range(21).slice(15).map((date, i) => ({ date, kg: 80 + i * 0.2 }));
+    expect(run(days, weights, addDays(START, 21))).toMatchObject({ kcal: 2774.5, basis: 'formula', missing: ['8 giorni di attesa'] });
+  });
+  test('nemmeno i giorni completi possono stare tutti in pochi giorni', () => {
+    const days = range(21).slice(10).map((date) => ({ date, kcal: 2000 }));
+    expect(run(days, range(21).map((date) => ({ date, kg: 80 })), addDays(START, 21))).toMatchObject({ basis: 'formula', missing: ['3 giorni di attesa'] });
+  });
+  test('finché vale la formula conta il peso di adesso, non quello del primo giorno registrato', () => {
+    const e = run([{ date: START, kcal: 2500 }], [{ date: START, kg: 100 }, { date: addDays(START, 180), kg: 80 }], addDays(START, 181));
+    expect(e).toMatchObject({ kcal: 2759, basis: 'formula' });
+  });
   test('se poi i dati si fermano resta l’ultima stima, con il suo periodo', () => {
     const days = range(28).map((date) => ({ date, kcal: 2500 }));
     const e = run(days, range(28).map((date) => ({ date, kg: 80 })), addDays(START, 80));

@@ -78,13 +78,14 @@ export function DiaryScreen({ day }: { day: string | undefined }) {
   const energy = useEnergy(date);
   const [open, setOpen] = useState<DiaryEntry | null>(null);
   const [saving, setSaving] = useState<Meal | null>(null);
-  const [low, setLow] = useState(false);
-  if (!data || energy === undefined) return <main className="screen" />;
+  /** Giorno per cui si chiede conferma: a mezzanotte `date` può cambiare. */
+  const [low, setLow] = useState<string | null>(null);
+  if (!data) return <main className="screen" />;
 
   const { entries, before, complete } = data;
   const total = sum(entries.map((e) => e.nutrients));
   const copyable = MEALS.filter((m) => !entries.some((e) => e.meal === m) && before.some((e) => e.meal === m));
-  const mark = (value: boolean) => guardSave(`completo ${date}`, () => setComplete(date, value));
+  const mark = (day: string, value: boolean) => guardSave(`completo ${day}`, () => setComplete(day, value));
   const link = (by: number) => `#/nutrizione/${addDays(date, by)}`;
 
   return (
@@ -105,15 +106,15 @@ export function DiaryScreen({ day }: { day: string | undefined }) {
       {date <= today && (
         <>
           <button type="button" className="btn toggle" aria-pressed={complete}
-            onClick={() => (!complete && total.kcal < LOW_DAY_KCAL ? setLow(true) : mark(!complete))}>Giornata completa</button>
+            onClick={() => (!complete && total.kcal < LOW_DAY_KCAL ? setLow(date) : mark(date, !complete))}>Giornata completa</button>
           <p className="muted small">Segnala quando hai registrato tutto: solo le giornate complete servono a calcolare il tuo consumo.</p>
         </>
       )}
       <a className="btn" href="#/alimenti">Alimenti, ricette e pasti salvati</a>
       {low && (
-        <ConfirmSheet title="La giornata è davvero completa?" confirm="È completa" onClose={() => setLow(false)}
+        <ConfirmSheet title="La giornata è davvero completa?" confirm="È completa" onClose={() => setLow(null)}
           text={`Hai registrato solo ${formatWhole(total.kcal)} kcal. Se manca qualcosa, il consumo calcolato risulterebbe troppo basso.`}
-          onConfirm={() => { mark(true); setLow(false); }} />
+          onConfirm={() => { mark(low, true); setLow(null); }} />
       )}
       {saving && <SaveMealSheet entries={entries.filter((e) => e.meal === saving)} onClose={() => setSaving(null)} />}
       {open && <EntrySheet entry={open} onClose={() => setOpen(null)} />}

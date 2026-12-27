@@ -59,9 +59,9 @@ function windowOf(days: CompleteDay[], weights: BodyweightEntry[], from: string,
   const inside = (x: { date: string }) => x.date >= from && x.date <= to;
   const d = days.filter(inside);
   const w = weights.filter(inside);
-  const dates = [...d, ...w].map((x) => x.date).sort();
-  const span = dates.length === 0 ? 0 : daysBetween(dates[0]!, dates.at(-1)!) + 1;
-  return { from, to, days: d, weights: w, span };
+  // Ognuno per conto suo: con sei pesate in sei giorni la retta misura solo le oscillazioni di acqua.
+  const spanOf = (list: { date: string }[]) => (list.length === 0 ? 0 : daysBetween(list[0]!.date, list.at(-1)!.date) + 1);
+  return { from, to, days: d, weights: w, span: Math.min(spanOf(d), spanOf(w)) };
 }
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -89,8 +89,10 @@ export function expenditure(a: {
   const age = Number(a.today.slice(0, 4)) - a.profile.birthYear;
 
   const first = days[0]?.date;
-  const startWeight = first === undefined ? weights.at(-1)! : weights.findLast((w) => w.date <= first) ?? weights[0]!;
-  let kcal = bmr(a.sex, startWeight.kg, a.profile.heightCm, age) * a.profile.activity;
+  const formula = (date: string) =>
+    bmr(a.sex, (weights.findLast((w) => w.date <= date) ?? weights[0]!).kg, a.profile.heightCm, age) * a.profile.activity;
+  /** `null` finché i dati non bastano: fino ad allora la formula segue il peso di oggi. */
+  let corrected: number | null = null;
 
   let used: ReturnType<typeof windowOf> | null = null;
   for (let date = first; date !== undefined && date <= a.today; date = addDays(date, 1)) {
@@ -98,14 +100,15 @@ export function expenditure(a: {
     const w = windowOf(days, weights, addDays(date, -WINDOW_DAYS), addDays(date, -1));
     if (missingFrom(w).length > 0) continue;
     const measured = mean(w.days.map((d) => d.kcal)) - slope(w.weights) * KCAL_PER_KG;
-    kcal += Math.max(-MAX_WEEKLY_CHANGE, Math.min(MAX_WEEKLY_CHANGE, measured - kcal));
+    const before: number = corrected ?? formula(date);
+    corrected = before + Math.max(-MAX_WEEKLY_CHANGE, Math.min(MAX_WEEKLY_CHANGE, measured - before));
     used = w;
   }
 
   const current = windowOf(days, weights, addDays(a.today, -WINDOW_DAYS), a.today);
   const shown = used ?? current;
   return {
-    kcal, basis: used ? 'dati' : 'formula', from: shown.from, to: shown.to,
+    kcal: corrected ?? formula(a.today), basis: used ? 'dati' : 'formula', from: shown.from, to: shown.to,
     completeDays: shown.days.length, weighIns: shown.weights.length, missing: missingFrom(current),
   };
 }
@@ -153,7 +156,7 @@ export interface Energy {
   target: DailyTarget;
 }
 
-/** Consumo e obiettivo per un giorno, con i soli dati fino a quel giorno: il passato non cambia a ogni pesata. */
+/** Consumo e obiettivo per un giorno, con i soli dati fino a quel giorno e il profilo attuale: il passato non cambia a ogni pesata. */
 export function energyOn({ profile, sex, weights, days }: EnergyData, date: string): Energy | null {
   if (!profile || !sex || weights.length === 0) return null;
   const known = weights.filter((w) => w.date <= date);

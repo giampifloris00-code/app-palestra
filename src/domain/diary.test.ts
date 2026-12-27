@@ -34,3 +34,8 @@ test('prima chi inizia con il testo, poi chi ha una parola che inizia così', ()
   const foods = ['Biscotti al latte', 'Semi di lattuga', 'Latte intero', 'Cioccolatte', 'Latte'].map((name) => aFood({ name }));
   expect(searchFoods(foods, 'latt').map((f) => f.name)).toEqual(['Latte', 'Latte intero', 'Semi di lattuga', 'Biscotti al latte', 'Cioccolatte']);
 });
+
+test('l’apostrofo curvo dell’iPhone vale come quello dritto', () => {
+  const foods = [aFood({ name: 'Olio extravergine d\'oliva' })];
+  for (const text of ['olio d’oliva', 'olio d\'oliva', 'olio dʼoliva']) expect(searchFoods(foods, text)).toHaveLength(1);
+});
