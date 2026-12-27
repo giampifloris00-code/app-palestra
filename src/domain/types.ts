@@ -85,6 +85,16 @@ export interface BodyweightEntry {
   kg: number;
 }
 
+/** Massimale inserito a mano. Come in una serie, è compilato solo il valore adatto all'esercizio. */
+export interface Max {
+  id: string;
+  exerciseId: string;
+  at: number;
+  weightKg: number | null;
+  reps: number | null;
+  seconds: number | null;
+}
+
 export interface SkillProgress {
   skillId: string;
   level: number;

@@ -6,7 +6,7 @@ export const SBD_LIFTS = ['squat', 'panca-piana', 'stacco'];
 export const STREETLIFTING_LIFTS = ['muscle-up-zavorrato', 'trazioni-zavorrate', 'dip-zavorrati', 'squat'];
 
 /** Le stime descrivono la forma attuale: solo gli ultimi 90 giorni. */
-const WINDOW_MS = 90 * 86_400_000;
+export const WINDOW_MS = 90 * 86_400_000;
 
 export interface LiftSummary {
   exerciseId: string;

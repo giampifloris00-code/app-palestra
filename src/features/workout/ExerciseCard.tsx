@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { newRecords, type RecordKind } from '../../domain/history';
 import { KIND_LABELS } from '../../domain/labels';
+import { asWorkouts } from '../../domain/maxes';
 import { formatKg } from '../../domain/numbers';
 import { warmupSets } from '../../domain/plates';
 import { suggestNextWeight } from '../../domain/progression';
@@ -8,7 +9,7 @@ import { restDuration } from '../../domain/rest';
 import {
   addSet, addWarmup, confirmSet, mapSet, matchPrevious, previousSets, removeSet, removeWorkoutExercise, unconfirmSet, updateSet,
 } from '../../domain/session';
-import type { Exercise, SetKind, Settings, Target, Workout, WorkoutExercise, WorkoutSet } from '../../domain/types';
+import type { Exercise, Max, SetKind, Settings, Target, Workout, WorkoutExercise, WorkoutSet } from '../../domain/types';
 import { ConfirmSheet, Sheet } from '../../ui/Sheet';
 import { useActiveWorkout } from './ActiveWorkout';
 import { PlateSheet } from './PlateSheet';
@@ -30,11 +31,11 @@ const targetText = (t: Target, e: Exercise) =>
 const DOUBLE_TAP_MS = 600;
 
 export function ExerciseCard(p: {
-  row: WorkoutExercise; exercise: Exercise; workout: Workout; history: Workout[]; settings: Settings;
+  row: WorkoutExercise; exercise: Exercise; workout: Workout; history: Workout[]; maxes: Max[]; settings: Settings;
   /** Chiede il peso corporeo, poi richiama la funzione. */
   onNeedBodyweight(then: () => void): void;
 }) {
-  const { row, exercise, workout, history, settings } = p;
+  const { row, exercise, workout, history, maxes, settings } = p;
   const { update } = useActiveWorkout();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [options, setOptions] = useState<string | null>(null);
@@ -44,7 +45,7 @@ export function ExerciseCard(p: {
   const lastTap = useRef<{ id: string; at: number }>({ id: '', at: 0 });
 
   const previous = useMemo(() => previousSets(history, exercise.id), [history, exercise.id]);
-  const records = useMemo(() => newRecords(history, workout, exercise), [history, workout, exercise]);
+  const records = useMemo(() => newRecords([...history, ...asWorkouts(maxes.filter((m) => m.at < workout.startedAt))], workout, exercise), [history, maxes, workout, exercise]);
   const suggestion = row.target && suggestNextWeight(row.target, previous, exercise.measure, exercise.incrementKg);
   const work = row.sets.filter((s) => s.kind !== 'warmup');
   const main = work.filter((s) => s.kind !== 'backoff');

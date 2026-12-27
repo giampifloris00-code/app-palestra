@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, test } from 'vitest';
 import { db } from '../db/db';
-import { exportBackup, restoreBackup, saveBodyweight, saveEntries, saveFood, saveMeal, saveProfile, saveSettings, saveSkill, saveTemplate, saveWorkout, seedCatalog, setComplete } from '../db/repositories';
-import { aFood, anEntry, aProfile, aSet, aTemplate, aWorkout, aWorkoutExercise } from '../test-utils';
+import { exportBackup, restoreBackup, saveBodyweight, saveEntries, saveFood, saveMax, saveMeal, saveProfile, saveSettings, saveSkill, saveTemplate, saveWorkout, seedCatalog, setComplete } from '../db/repositories';
+import { aFood, aMax, anEntry, aProfile, aSet, aTemplate, aWorkout, aWorkoutExercise } from '../test-utils';
 import { backupDue, parseBackup } from './backup';
 import type { Settings } from './types';
 
@@ -25,6 +25,7 @@ beforeEach(async () => {
   await setComplete('2026-01-05', true);
   await saveMeal({ id: 'm1', name: 'Pranzo solito', items: [{ foodId: null, name: 'Riso', grams: 80, nutrients: food.per100 }] });
   await saveProfile(aProfile());
+  await saveMax(aMax('squat', { weightKg: 180 }));
 });
 
 const good = async () => JSON.parse(JSON.stringify(await exportBackup(99)));
@@ -37,7 +38,7 @@ test('esportare, svuotare e ripristinare restituisce gli stessi dati', async () 
   const before = await snapshot();
   const parsed = parseBackup(JSON.stringify(await exportBackup(99)));
   if (!parsed.ok) throw new Error(parsed.reason);
-  expect(parsed.backup).toMatchObject({ app: 'app-palestra', version: 2, exportedAt: 99 });
+  expect(parsed.backup).toMatchObject({ app: 'app-palestra', version: 3, exportedAt: 99 });
   expect(parsed.summary).toEqual({ workouts: 2, templates: 1, firstAt: 10, lastAt: 20, diaryDays: 2 });
   await clear();
   await restoreBackup(parsed.backup);
@@ -57,6 +58,29 @@ test('un backup della prima versione si ripristina ancora', async () => {
   expect((await snapshot()).nutrition).toEqual([]);
 });
 
+test('un backup della seconda versione si ripristina ancora, senza massimali', async () => {
+  const old = await good();
+  old.version = 2;
+  delete old.data.maxes;
+  const parsed = parseBackup(JSON.stringify(old));
+  if (!parsed.ok) throw new Error(parsed.reason);
+  await restoreBackup(parsed.backup);
+  expect((await snapshot()).diary).toHaveLength(3);
+  expect((await snapshot()).maxes).toEqual([]);
+});
+
+test('massimali non validi vengono rifiutati', async () => {
+  const text = await good();
+  text.data.maxes[0].weightKg = '180';
+  expect(reason(text)).toContain('danneggiato');
+  const missing = await good();
+  delete missing.data.maxes;
+  expect(reason(missing)).toContain('danneggiato');
+  const orphan = await good();
+  orphan.data.maxes[0].exerciseId = 'boh';
+  expect(reason(orphan)).toContain('boh');
+});
+
 test('valori alimentari non validi vengono rifiutati', async () => {
   const f = await good();
   f.data.diary[0].nutrients.kcal = 'molte';
@@ -74,7 +98,7 @@ test('rifiuta i file non validi spiegando il motivo', async () => {
   expect(reason(text.slice(0, -40))).toMatch(/incompleto|danneggiato/);
   expect(reason({ ...(await good()), app: 'altro' })).toMatch(/non è un backup/);
   expect(reason('null')).toMatch(/non è un backup/);
-  expect(reason({ ...(await good()), version: 3 })).toMatch(/versione più recente/);
+  expect(reason({ ...(await good()), version: 4 })).toMatch(/versione più recente/);
 });
 
 test.each<[string, (b: any) => void]>([

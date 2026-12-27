@@ -1,10 +1,10 @@
 import { EXERCISES } from '../data/exercises';
-import type { BackupV2 } from '../domain/backup';
+import type { BackupV3 } from '../domain/backup';
 import { addDays, dayKey } from '../domain/dates';
 import { FREQUENT_DAYS } from '../domain/diary';
 import type { CompleteDay } from '../domain/energy';
 import type {
-  BodyweightEntry, DiaryEntry, Exercise, Food, Meal, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
+  BodyweightEntry, DiaryEntry, Exercise, Food, Max, Meal, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
 } from '../domain/types';
 import { db } from './db';
 
@@ -44,14 +44,23 @@ export async function saveExercise(e: Exercise): Promise<void> {
 
 /** Elimina solo gli esercizi propri mai usati; gli altri si archiviano per non rompere lo storico. */
 export async function removeExercise(id: string): Promise<void> {
-  await db.transaction('rw', db.exercises, db.workouts, db.templates, async () => {
+  await db.transaction('rw', db.exercises, db.workouts, db.templates, db.maxes, async () => {
     const exercise = await db.exercises.get(id);
     if (!exercise) return;
     const uses = (x: Workout | Template) => x.exercises.some((e) => e.exerciseId === id);
-    const used = (await db.workouts.filter(uses).first()) ?? (await db.templates.filter(uses).first());
+    const used = (await db.workouts.filter(uses).first()) ?? (await db.templates.filter(uses).first())
+      ?? (await db.maxes.filter((m) => m.exerciseId === id).first());
     if (used || !exercise.custom) await db.exercises.put({ ...exercise, archived: true });
     else await db.exercises.delete(id);
   });
+}
+
+export async function saveMax(m: Max): Promise<void> {
+  await db.maxes.put(m);
+}
+
+export async function removeMax(id: string): Promise<void> {
+  await db.maxes.delete(id);
 }
 
 export async function selectableExercises(): Promise<Exercise[]> {
@@ -209,10 +218,10 @@ export async function diaryDayCount(): Promise<number> {
   return (await db.diary.orderBy('date').uniqueKeys()).length;
 }
 
-export async function exportBackup(now: number): Promise<BackupV2> {
+export async function exportBackup(now: number): Promise<BackupV3> {
   return db.transaction('r', db.tables, async () => ({
     app: 'app-palestra' as const,
-    version: 2 as const,
+    version: 3 as const,
     exportedAt: now,
     data: {
       exercises: await db.exercises.toArray(),
@@ -226,12 +235,13 @@ export async function exportBackup(now: number): Promise<BackupV2> {
       diaryDays: await db.diaryDays.toArray(),
       savedMeals: await db.savedMeals.toArray(),
       nutrition: await db.nutrition.toArray(),
+      maxes: await db.maxes.toArray(),
     },
   }));
 }
 
 /** Sostituisce tutti i dati in un'unica transazione: se fallisce, non cambia nulla. */
-export async function restoreBackup(b: BackupV2): Promise<void> {
+export async function restoreBackup(b: BackupV3): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear();
     await db.exercises.bulkAdd(b.data.exercises);
@@ -245,6 +255,7 @@ export async function restoreBackup(b: BackupV2): Promise<void> {
     await db.diaryDays.bulkAdd(b.data.diaryDays);
     await db.savedMeals.bulkAdd(b.data.savedMeals);
     await db.nutrition.bulkAdd(b.data.nutrition);
+    await db.maxes.bulkAdd(b.data.maxes);
     await seedCatalog(); // un backup vecchio può non avere gli esercizi aggiunti dopo
   });
 }

@@ -20,7 +20,7 @@ export function WeightPanel({ data }: { data: ProgressData }) {
   const lifts = useMemo(() => data.exercises
     .map((exercise) => ({
       exercise,
-      points: exerciseHistory(data.workouts, exercise).flatMap((p): ChartPoint[] => (p.e1rm === null ? [] : [{ at: p.at, value: p.e1rm }])),
+      points: exerciseHistory(data.efforts, exercise).flatMap((p): ChartPoint[] => (p.e1rm === null ? [] : [{ at: p.at, value: p.e1rm }])),
     }))
     .filter((x) => x.points.length > 0)
     .sort((a, b) => b.points.length - a.points.length || a.exercise.name.localeCompare(b.exercise.name, 'it')), [data]);
@@ -70,7 +70,7 @@ export function WeightPanel({ data }: { data: ProgressData }) {
             </label>
             <LineChart label="Massimale stimato" unit="kg" format={formatEstimate} points={view.points} domain={view.domain} />
           </>
-        ) : <p className="empty">Compare qui dopo il primo allenamento con i pesi.</p>}
+        ) : <p className="empty">Compare qui dopo il primo allenamento con i pesi o il primo massimale inserito a mano.</p>}
       </section>
       <WeighIns weights={weights!} />
     </>

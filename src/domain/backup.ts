@@ -1,15 +1,16 @@
 import type {
-  BodyweightEntry, DiaryDay, DiaryEntry, Exercise, Food, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
+  BodyweightEntry, DiaryDay, DiaryEntry, Exercise, Food, Max, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
 } from './types';
 
-export interface BackupV2 {
+export interface BackupV3 {
   app: 'app-palestra';
-  version: 2;
+  version: 3;
   exportedAt: number;
   data: {
     exercises: Exercise[]; templates: Template[]; workouts: Workout[];
     bodyweights: BodyweightEntry[]; skills: SkillProgress[]; settings: Settings;
     foods: Food[]; diary: DiaryEntry[]; diaryDays: DiaryDay[]; savedMeals: SavedMeal[]; nutrition: NutritionProfile[];
+    maxes: Max[];
   };
 }
 
@@ -22,7 +23,7 @@ export interface BackupSummary {
 }
 
 export type ParseResult =
-  | { ok: true; backup: BackupV2; summary: BackupSummary }
+  | { ok: true; backup: BackupV3; summary: BackupSummary }
   | { ok: false; reason: string };
 
 type Check = (x: unknown) => boolean;
@@ -80,6 +81,9 @@ const nutritionShape = shape({
     goal: oneOf('perdere', 'mantenere', 'aumentare'), weeklyRate: num, proteinPerKg: num, fatPerKg: num,
   })),
 });
+const maxesShape = shape({
+  maxes: list(shape({ id: str, exerciseId: str, at: num, weightKg: nullable(num), reps: nullable(num), seconds: nullable(num) })),
+});
 /** La versione 1 non aveva la nutrizione. */
 const noNutrition = { foods: [], diary: [], diaryDays: [], savedMeals: [], nutrition: [] };
 
@@ -96,19 +100,20 @@ export function parseBackup(text: string): ParseResult {
   }
   if (typeof file !== 'object' || file === null || file.app !== 'app-palestra')
     return fail('Questo file non è un backup di Palestra.');
-  if (typeof file.version === 'number' && file.version > 2)
+  if (typeof file.version === 'number' && file.version > 3)
     return fail('Il backup è stato creato da una versione più recente dell’app. Aggiorna l’app e riprova.');
-  if (![1, 2].includes(file.version as number) || !num(file.exportedAt) || !dataShape(file.data)) return fail(DAMAGED);
+  if (![1, 2, 3].includes(file.version as number) || !num(file.exportedAt) || !dataShape(file.data)) return fail(DAMAGED);
   if (file.version === 1) file = { ...file, version: 2, data: { ...(file.data as object), ...noNutrition } };
-  if (!nutritionShape(file.data)) return fail(DAMAGED);
+  if (file.version === 2) file = { ...file, version: 3, data: { ...(file.data as object), maxes: [] } };
+  if (!nutritionShape(file.data) || !maxesShape(file.data)) return fail(DAMAGED);
 
-  const backup = file as unknown as BackupV2;
-  const { exercises, templates, workouts, bodyweights, skills, foods, diary, diaryDays, savedMeals, nutrition } = backup.data;
-  const tables = [exercises, templates, workouts, foods, diary, savedMeals, nutrition].map((t) => t.map((x) => x.id));
+  const backup = file as unknown as BackupV3;
+  const { exercises, templates, workouts, bodyweights, skills, foods, diary, diaryDays, savedMeals, nutrition, maxes } = backup.data;
+  const tables = [exercises, templates, workouts, foods, diary, savedMeals, nutrition, maxes].map((t) => t.map((x) => x.id));
   if (![...tables, bodyweights.map((b) => b.date), diaryDays.map((d) => d.date), skills.map((s) => s.skillId)].every(unique)) return fail(DAMAGED);
 
   const known = new Set(exercises.map((e) => e.id));
-  const used = [...workouts, ...templates].flatMap((x) => x.exercises.map((e) => e.exerciseId));
+  const used = [...[...workouts, ...templates].flatMap((x) => x.exercises.map((e) => e.exerciseId)), ...maxes.map((m) => m.exerciseId)];
   const orphan = used.find((id) => !known.has(id));
   if (orphan !== undefined) return fail(`Il file è danneggiato: manca l’esercizio “${orphan}”.`);
 

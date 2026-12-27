@@ -62,7 +62,7 @@ test('una giornata intera, poi backup e ripristino con gli stessi totali', async
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /backup/i }).first().click();
   const file = await (await download).path();
-  expect(JSON.parse(readFileSync(file, 'utf8')).version).toBe(2);
+  expect(JSON.parse(readFileSync(file, 'utf8')).version).toBe(3);
 
   // Telefono nuovo
   await page.goto('about:blank');

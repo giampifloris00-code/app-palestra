@@ -1,5 +1,5 @@
 import type {
-  DiaryEntry, Exercise, Food, Nutrients, NutritionProfile, Target, Template, Workout, WorkoutExercise, WorkoutSet,
+  DiaryEntry, Exercise, Food, Max, Nutrients, NutritionProfile, Target, Template, Workout, WorkoutExercise, WorkoutSet,
 } from './domain/types';
 
 let n = 0;
@@ -20,6 +20,10 @@ export const aWorkoutExercise = (exerciseId: string, sets: WorkoutSet[], target:
 export const aWorkout = (p: Partial<Workout> = {}): Workout => ({
   id: id(), templateId: null, name: 'Prova', startedAt: 1000, endedAt: 2000,
   bodyweightKg: null, exercises: [], rest: null, ...p,
+});
+
+export const aMax = (exerciseId: string, p: Partial<Max> = {}): Max => ({
+  id: id(), exerciseId, at: 1000, weightKg: null, reps: null, seconds: null, ...p,
 });
 
 export const aTemplate = (exerciseId: string, target: Partial<Target> = {}): Template => ({

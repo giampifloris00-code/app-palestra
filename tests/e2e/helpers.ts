@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type {
-  BodyweightEntry, DiaryDay, DiaryEntry, Food, Nutrients, NutritionProfile, SavedMeal, Settings, Template, Workout, WorkoutSet,
+  BodyweightEntry, DiaryDay, DiaryEntry, Food, Max, Nutrients, NutritionProfile, SavedMeal, Settings, Template, Workout, WorkoutSet,
 } from '../../src/domain/types';
 
 export interface Seed {
@@ -13,6 +13,7 @@ export interface Seed {
   diaryDays?: DiaryDay[];
   savedMeals?: SavedMeal[];
   nutrition?: NutritionProfile[];
+  maxes?: Max[];
 }
 
 /** Apre l'app, scrive i dati nel database e ricarica. */
@@ -25,7 +26,7 @@ export async function open(page: Page, seed: Seed = {}, hash = '/oggi') {
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
     });
-    const stores = ['templates', 'workouts', 'bodyweights', 'foods', 'diary', 'diaryDays', 'savedMeals', 'nutrition'] as const;
+    const stores = ['templates', 'workouts', 'bodyweights', 'foods', 'diary', 'diaryDays', 'savedMeals', 'nutrition', 'maxes'] as const;
     const tx = db.transaction([...stores, 'settings'], 'readwrite');
     for (const name of stores) s[name]?.forEach((x) => tx.objectStore(name).put(x));
     const settings = tx.objectStore('settings').get('settings');
@@ -45,6 +46,9 @@ export const set = (p: Partial<WorkoutSet>): WorkoutSet => ({
 export const workout = (startedAt: number, exercises: Record<string, WorkoutSet[]>, p: Partial<Workout> = {}): Workout => ({
   id: `e2e-w${++n}`, templateId: null, name: 'Forza A', startedAt, endedAt: startedAt + 3_600_000, bodyweightKg: 80, rest: null,
   exercises: Object.entries(exercises).map(([exerciseId, sets]) => ({ id: `e2e-x${++n}`, exerciseId, target: null, note: '', sets })), ...p,
+});
+export const max = (exerciseId: string, at: number, p: Partial<Max>): Max => ({
+  id: `e2e-m${++n}`, exerciseId, at, weightKg: null, reps: null, seconds: null, ...p,
 });
 export const template = (name: string, rows: Record<string, [sets: number, min: number, max: number, rpe: number | null]>): Template => ({
   id: `e2e-t${++n}`, name, updatedAt: 0,

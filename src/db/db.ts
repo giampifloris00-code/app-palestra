@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
-  BodyweightEntry, DiaryDay, DiaryEntry, Exercise, Food, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
+  BodyweightEntry, DiaryDay, DiaryEntry, Exercise, Food, Max, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
 } from '../domain/types';
 
 export class AppDb extends Dexie {
@@ -16,6 +16,7 @@ export class AppDb extends Dexie {
   diaryDays!: EntityTable<DiaryDay, 'date'>;
   savedMeals!: EntityTable<SavedMeal, 'id'>;
   nutrition!: Table<NutritionProfile, 'profilo'>;
+  maxes!: EntityTable<Max, 'id'>;
 
   constructor() {
     super('app-palestra');
@@ -29,6 +30,7 @@ export class AppDb extends Dexie {
     });
     // Le versioni già pubblicate non si toccano: sul telefono i dati passano da una all'altra.
     this.version(2).stores({ foods: 'id, barcode', diary: 'id, date', diaryDays: 'date', savedMeals: 'id', nutrition: 'id' });
+    this.version(3).stores({ maxes: 'id' });
   }
 }
 

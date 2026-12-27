@@ -1,5 +1,5 @@
 import { weekStart } from './dates';
-import { estimateAddedMax, estimateOneRepMax, loadKg } from './strength';
+import { effectiveReps, estimateAddedMax, estimateOneRepMax, loadKg } from './strength';
 import type { Exercise, Muscle, Workout, WorkoutSet } from './types';
 
 export const MUSCLES: Muscle[] = ['petto', 'dorso', 'spalle', 'bicipiti', 'tricipiti', 'avambracci',
@@ -31,6 +31,8 @@ export function countingSets(w: Workout, exerciseId: string): WorkoutSet[] {
 function setE1rm(s: WorkoutSet, e: Exercise, bodyweightKg: number | null): number | null {
   const reps = s.reps ?? 0;
   if (e.measure === 'weight_reps') return s.weightKg === null ? null : estimateOneRepMax(s.weightKg, reps, s.rpe);
+  // Una singola al massimo è già il massimale: il peso corporeo serve solo per stimare dalle ripetizioni.
+  if (e.measure === 'added_weight_reps' && reps >= 1 && effectiveReps(reps, s.rpe) <= 1) return s.weightKg ?? 0;
   if (e.measure === 'added_weight_reps' && bodyweightKg !== null)
     return estimateAddedMax(s.weightKg ?? 0, bodyweightKg, reps, s.rpe);
   return null;

@@ -27,7 +27,7 @@ function BodyweightSheet({ onSave, onClose }: { onSave(kg: number): void; onClos
 export function SessionScreen() {
   const { workout, update, finish, discard } = useActiveWorkout();
   const data = useLiveQuery(async () => ({
-    history: await finishedWorkouts(), settings: await getSettings(),
+    history: await finishedWorkouts(), maxes: await db.maxes.toArray(), settings: await getSettings(),
     exercises: new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
   }));
   const now = useNow(10_000);
@@ -66,7 +66,7 @@ export function SessionScreen() {
       {workout.exercises.map((row) => {
         const exercise = data.exercises.get(row.exerciseId);
         return exercise && (
-          <ExerciseCard key={row.id} row={row} exercise={exercise} workout={workout} history={data.history} settings={data.settings}
+          <ExerciseCard key={row.id} row={row} exercise={exercise} workout={workout} history={data.history} maxes={data.maxes} settings={data.settings}
             onNeedBodyweight={(then) => setNeedWeight({ then })} />
         );
       })}

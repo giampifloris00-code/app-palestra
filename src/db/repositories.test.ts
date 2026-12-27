@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from 'vitest';
 import { EXERCISES } from '../data/exercises';
-import { aTemplate, aWorkout, aWorkoutExercise, anExercise, aSet } from '../test-utils';
+import { aMax, aTemplate, aWorkout, aWorkoutExercise, anExercise, aSet } from '../test-utils';
 import { db } from './db';
 import {
   archivedExercises, deleteTemplate, deleteWorkout, restoreExercise, finishedWorkouts, getActiveWorkout, getSettings, latestBodyweight, removeExercise,
-  saveBodyweight, saveExercise, saveSettings, saveTemplate, saveWorkout, seedCatalog, selectableExercises,
+  saveBodyweight, saveExercise, saveMax, saveSettings, saveTemplate, saveWorkout, seedCatalog, selectableExercises,
 } from './repositories';
 
 beforeEach(async () => {
@@ -37,9 +37,13 @@ test('un esercizio proprio mai usato viene eliminato', async () => {
   expect(await db.exercises.get(e.id)).toBeUndefined();
 });
 
-test('un esercizio usato in una sessione o in una scheda resta, archiviato', async () => {
+test('un esercizio usato in una sessione, in una scheda o con un massimale resta, archiviato', async () => {
   const used = anExercise({ name: 'Usato' });
   const planned = anExercise({ name: 'In scheda' });
+  const tested = anExercise({ name: 'Con massimale' });
+  await saveExercise(tested);
+  await saveMax(aMax(tested.id, { weightKg: 100 }));
+  await removeExercise(tested.id);
   await saveExercise(used);
   await saveExercise(planned);
   await saveWorkout(aWorkout({ exercises: [aWorkoutExercise(used.id, [aSet()])] }));
@@ -49,6 +53,7 @@ test('un esercizio usato in una sessione o in una scheda resta, archiviato', asy
   expect(await selectableExercises()).toEqual([]);
   expect(await db.exercises.get(used.id)).toMatchObject({ archived: true });
   expect(await db.exercises.get(planned.id)).toMatchObject({ archived: true });
+  expect(await db.exercises.get(tested.id)).toMatchObject({ archived: true });
 });
 
 test('un esercizio del catalogo eliminato non ricompare', async () => {

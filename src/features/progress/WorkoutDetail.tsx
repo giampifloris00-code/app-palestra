@@ -23,7 +23,7 @@ export function WorkoutDetail({ id }: { id: string }) {
   const data = useProgressData();
   const [deleting, setDeleting] = useState(false);
   const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
-  const before = useMemo(() => (workout && data ? data.workouts.filter((w) => w.startedAt < workout.startedAt) : []), [workout, data]);
+  const before = useMemo(() => (workout && data ? data.efforts.filter((w) => w.startedAt < workout.startedAt) : []), [workout, data]);
 
   if (workout === undefined || !data) return <main className="screen" />;
   if (workout === null)

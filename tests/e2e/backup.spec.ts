@@ -19,7 +19,7 @@ test('esporta, elimina, ripristina e ritrova', async ({ page }) => {
   const download = await exportFile(page);
   expect(download.suggestedFilename()).toBe('palestra-backup-2026-01-14.json');
   const file = await download.path();
-  expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ app: 'app-palestra', version: 2 });
+  expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ app: 'app-palestra', version: 3 });
   await expect(page.getByText('Ultimo backup: oggi')).toBeVisible();
 
   await page.getByRole('link', { name: 'Progressi' }).click();
