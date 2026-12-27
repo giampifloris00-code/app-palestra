@@ -2,6 +2,7 @@ import { capitalize } from '../../domain/labels';
 import { dayKey } from '../../domain/dates';
 import { useNow } from '../../ui/useNow';
 import { BackupReminder } from './BackupReminder';
+import { CaloriesCard } from './CaloriesCard';
 import { StartCard } from './StartCard';
 import { BodyweightCard } from './BodyweightCard';
 
@@ -18,6 +19,7 @@ export function TodayScreen() {
         </a>
       </header>
       <StartCard />
+      <CaloriesCard today={today} />
       <BodyweightCard key={today} today={today} />
       <BackupReminder />
     </main>

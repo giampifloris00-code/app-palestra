@@ -4,9 +4,10 @@ import { HistoryCalendar } from './HistoryCalendar';
 import { SbdPanel, StreetliftingPanel } from './LiftsPanel';
 import { MuscleVolume } from './MuscleVolume';
 import { SkillsPanel } from './SkillsPanel';
+import { WeightPanel } from './WeightPanel';
 import { useProgressData, type ProgressData } from './useProgressData';
 
-const TABS = [['sbd', 'SBD'], ['streetlifting', 'Streetlifting'], ['skill', 'Skill'], ['esercizi', 'Esercizi'], ['settimana', 'Settimana'], ['storico', 'Storico']] as const;
+const TABS = [['sbd', 'SBD'], ['streetlifting', 'Streetlifting'], ['skill', 'Skill'], ['esercizi', 'Esercizi'], ['peso', 'Peso'], ['settimana', 'Settimana'], ['storico', 'Storico']] as const;
 
 function ExerciseList({ data }: { data: ProgressData }) {
   const done = data.exercises
@@ -47,6 +48,7 @@ export function ProgressScreen({ tab }: { tab: string | undefined }) {
           : current === 'streetlifting' ? <StreetliftingPanel data={data} />
           : current === 'skill' ? <SkillsPanel data={data} />
           : current === 'esercizi' ? <ExerciseList data={data} />
+          : current === 'peso' ? <WeightPanel data={data} />
           : current === 'settimana' ? <MuscleVolume data={data} />
           : <HistoryCalendar data={data} />
       )}

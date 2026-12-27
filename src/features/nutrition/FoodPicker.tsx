@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type ReactNode } from 'react';
-import { db } from '../../db/db';
-import { saveFood } from '../../db/repositories';
+import { recentEntries, saveFood } from '../../db/repositories';
 import { dayKey } from '../../domain/dates';
 import { frequentFoods, searchFoods } from '../../domain/diary';
 import { toFood } from '../../domain/nutrition';
@@ -27,7 +26,7 @@ function Row({ food, detail, onPick }: { food: Pick<Food, 'name'>; detail: strin
 /** Ricerca di un alimento: sul telefono mentre si scrive, su Open Food Facts solo al tocco. */
 export function FoodPicker({ onPick, exclude, children }: { onPick(food: Food, grams?: number): void; exclude?: string; children?: ReactNode }) {
   const foods = useFoods();
-  const entries = useLiveQuery(() => db.diary.toArray());
+  const entries = useLiveQuery(recentEntries);
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState<Online | null>(null);
   const [editing, setEditing] = useState<{ draft: FoodDraft; reason: string | null } | null>(null);

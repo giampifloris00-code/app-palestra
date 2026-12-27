@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { db } from '../../db/db';
 import { deleteWorkout, saveWorkout } from '../../db/repositories';
+import { workoutKcal } from '../../domain/energy';
 import { newRecords } from '../../domain/history';
 import { capitalize } from '../../domain/labels';
 import { formatKg } from '../../domain/numbers';
@@ -11,6 +12,7 @@ import { go } from '../../ui/route';
 import { guardSave } from '../../ui/saveError';
 import { ConfirmSheet } from '../../ui/Sheet';
 import { useDocument } from '../../ui/useDocument';
+import { tens } from '../nutrition/GoalScreen';
 import { RECORD_LABELS } from '../workout/ExerciseCard';
 import { setName } from '../workout/SetRow';
 import { RPE_VALUES } from '../workout/TemplateEditor';
@@ -30,12 +32,15 @@ export function WorkoutDetail({ id }: { id: string }) {
   const date = new Date(workout.startedAt).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const minutes = workout.endedAt === null ? null : Math.round((workout.endedAt - workout.startedAt) / 60_000);
 
+  const kcal = minutes && workout.bodyweightKg ? workoutKcal(workout.bodyweightKg, minutes) : null;
+
   return (
     <main className="screen">
       <header className="screen-head"><a className="back" href="#/progressi/storico">Storico</a></header>
       <div>
         <h1>{workout.name}</h1>
         <p className="muted">{capitalize(date)}{minutes !== null && ` · ${minutes} min`}</p>
+        {kcal !== null && <p className="muted small">Circa {tens(kcal)} kcal, già comprese nel consumo.</p>}
       </div>
       <NumberField label="Peso corporeo" unit="kg" min={20} max={400} value={workout.bodyweightKg}
         onChange={(bodyweightKg) => update((w) => ({ ...w, bodyweightKg }))} />

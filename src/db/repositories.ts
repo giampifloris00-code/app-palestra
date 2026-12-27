@@ -1,5 +1,7 @@
 import { EXERCISES } from '../data/exercises';
 import type { BackupV2 } from '../domain/backup';
+import { addDays, dayKey } from '../domain/dates';
+import { FREQUENT_DAYS } from '../domain/diary';
 import type { CompleteDay } from '../domain/energy';
 import type {
   BodyweightEntry, DiaryEntry, Exercise, Food, Meal, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
@@ -107,6 +109,11 @@ export async function saveSkill(p: SkillProgress): Promise<void> {
 
 export async function entriesOf(date: string): Promise<DiaryEntry[]> {
   return db.diary.where('date').equals(date).sortBy('createdAt');
+}
+
+/** Quanto basta per proporre gli alimenti frequenti, senza rileggere anni di diario. */
+export async function recentEntries(): Promise<DiaryEntry[]> {
+  return db.diary.where('date').aboveOrEqual(addDays(dayKey(Date.now()), -FREQUENT_DAYS)).toArray();
 }
 
 export async function saveEntries(entries: DiaryEntry[]): Promise<void> {

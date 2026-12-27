@@ -53,6 +53,12 @@ export function SettingsScreen() {
         </label>
         <p className="muted small">La formula usa coefficienti diversi per uomini e donne.</p>
       </section>
+      <section className="card" aria-label="Fonti dei dati">
+        <h2>Fonti dei dati</h2>
+        <p className="muted small">Alimenti di base: USDA FoodData Central, dominio pubblico, con i carboidrati al netto delle fibre come sulle etichette italiane.</p>
+        <p className="muted small">Prodotti confezionati: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>,
+          licenza ODbL. Sono inseriti da volontari e possono contenere errori. A loro arrivano solo le parole cercate o il codice a barre.</p>
+      </section>
     </main>
   );
 }

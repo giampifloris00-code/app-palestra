@@ -7,6 +7,7 @@ import { RestBar } from './features/workout/RestBar';
 import { SessionScreen } from './features/workout/SessionScreen';
 import { AddFood } from './features/nutrition/AddFood';
 import { DiaryScreen, isDate } from './features/nutrition/DiaryScreen';
+import { GoalScreen } from './features/nutrition/GoalScreen';
 import { FoodsScreen } from './features/nutrition/FoodsScreen';
 import { RecipeEditor } from './features/nutrition/RecipeEditor';
 import { SettingsScreen } from './features/settings/SettingsScreen';
@@ -30,6 +31,7 @@ function Screen({ path }: { path: string }) {
     case 'progressi': return id === 'esercizio' ? <ExerciseProgress key={detail} id={detail ?? ''} /> : <ProgressScreen tab={id} />;
     case 'storico': return <WorkoutDetail key={id} id={id ?? ''} />;
     case 'nutrizione': {
+      if (id === 'obiettivo') return <GoalScreen />;
       const meal = MEALS.find((m) => m === extra);
       return detail === 'aggiungi' && isDate(id) && meal ? <AddFood key={path} date={id} meal={meal} /> : <DiaryScreen key={id} day={id} />;
     }

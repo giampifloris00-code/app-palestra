@@ -21,7 +21,13 @@ function niceTicks(min: number, max: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
 }
 
-export function LineChart({ points, unit, label, format = formatKg }: { points: ChartPoint[]; unit: string; label: string; format?(n: number): string }) {
+export function LineChart({ points, unit, label, format = formatKg, noun = 'allenamenti', dots, dotsLabel, domain }: {
+  points: ChartPoint[]; unit: string; label: string; format?(n: number): string; noun?: string;
+  /** Misure singole dietro la linea, una per ogni punto e nello stesso ordine. */
+  dots?: ChartPoint[]; dotsLabel?: string;
+  /** Periodo mostrato, per allineare più grafici. */
+  domain?: [from: number, to: number];
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(340);
   const [picked, setPicked] = useState<number | null>(null);
@@ -37,9 +43,9 @@ export function LineChart({ points, unit, label, format = formatKg }: { points: 
   if (points.length === 0) return <p className="empty">Ancora nessun dato</p>;
 
   const times = points.map((p) => p.at);
-  const values = points.map((p) => p.value);
+  const values = [...points, ...(dots ?? [])].map((p) => p.value);
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
-  const [t0, t1] = [Math.min(...times), Math.max(...times)];
+  const [t0, t1] = domain ?? [Math.min(...times), Math.max(...times)];
   const [v0, v1] = [ticks[0]!, ticks.at(-1)!];
   const plotWidth = width - PAD.left - PAD.right;
   const plotHeight = HEIGHT - PAD.top - PAD.bottom;
@@ -64,10 +70,13 @@ export function LineChart({ points, unit, label, format = formatKg }: { points: 
 
   return (
     <figure className="chart">
-      <p className="chart-readout" role="status"><strong>{text(current)}</strong> {shortDate(current.at, withYear)}</p>
+      <p className="chart-readout" role="status">
+        <strong>{text(current)}</strong> {shortDate(current.at, withYear)}{dots && ` · ${dotsLabel} ${text(dots[index]!)}`}
+      </p>
+      {dots && <p className="legend"><i data-line />{label.toLowerCase()}<i data-dot />{noun}</p>}
       <div ref={box}>
         <svg viewBox={`0 0 ${width} ${HEIGHT}`} height={HEIGHT} width="100%" role="img" tabIndex={0} onKeyDown={onKey}
-          aria-label={`${label}: ${points.length} allenamenti, da ${text(points[0]!)} a ${text(points.at(-1)!)}`}
+          aria-label={`${label}: ${points.length} ${noun}, da ${text(points[0]!)} a ${text(points.at(-1)!)}`}
           onPointerDown={pick} onPointerMove={pick}>
           {ticks.map((t) => (
             <g key={t}>
@@ -75,21 +84,22 @@ export function LineChart({ points, unit, label, format = formatKg }: { points: 
               <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end">{formatKg(t)}</text>
             </g>
           ))}
-          <text x={t0 === t1 ? x(t0) : PAD.left} y={HEIGHT - 6} textAnchor={t0 === t1 ? 'middle' : 'start'}>{shortDate(t0, withYear)}</text>
-          {t0 !== t1 && <text x={width - PAD.right} y={HEIGHT - 6} textAnchor="end">{shortDate(t1, withYear)}</text>}
+          <text data-time x={t0 === t1 ? x(t0) : PAD.left} y={HEIGHT - 6} textAnchor={t0 === t1 ? 'middle' : 'start'}>{shortDate(t0, withYear)}</text>
+          {t0 !== t1 && <text data-time x={width - PAD.right} y={HEIGHT - 6} textAnchor="end">{shortDate(t1, withYear)}</text>}
           <line className="crosshair" x1={x(current.at)} x2={x(current.at)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
+          {dots?.map((p, i) => <circle key={`d${i}`} className="raw" r={3} cx={x(p.at)} cy={y(p.value)} />)}
           <polyline points={points.map((p) => `${x(p.at)},${y(p.value)}`).join(' ')} />
           {points.map((p, i) => (
-            <circle key={i} data-point r={i === index ? 6 : points.length <= 24 ? 4 : 0} cx={x(p.at)} cy={y(p.value)} />
+            <circle key={i} data-point r={i === index ? 6 : points.length <= 24 && !dots ? 4 : 0} cx={x(p.at)} cy={y(p.value)} />
           ))}
         </svg>
       </div>
       <details>
         <summary>Mostra i valori</summary>
         <table>
-          <thead><tr><th scope="col">Data</th><th scope="col">{label}</th></tr></thead>
+          <thead><tr><th scope="col">Data</th><th scope="col">{label}</th>{dots && <th scope="col">{dotsLabel}</th>}</tr></thead>
           <tbody>
-            {[...points].reverse().map((p, i) => <tr key={i}><td>{shortDate(p.at, true)}</td><td>{text(p)}</td></tr>)}
+            {points.map((p, i) => <tr key={i}><td>{shortDate(p.at, true)}</td><td>{text(p)}</td>{dots && <td>{text(dots[i]!)}</td>}</tr>).reverse()}
           </tbody>
         </table>
       </details>

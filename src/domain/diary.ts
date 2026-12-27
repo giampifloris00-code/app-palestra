@@ -5,7 +5,7 @@ import type { DiaryEntry, Food, Meal } from './types';
 export const MEALS: Meal[] = ['colazione', 'pranzo', 'cena', 'spuntini'];
 /** Sotto queste calorie una giornata "completa" è di solito una dimenticanza. */
 export const LOW_DAY_KCAL = 800;
-const FREQUENT_DAYS = 60;
+export const FREQUENT_DAYS = 60;
 
 export interface FrequentFood {
   foodId: string;
