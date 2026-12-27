@@ -23,4 +23,14 @@ I test automatici usano Chromium, non Safari. Questi punti si possono verificare
 - [ ] "Ripristina da un file" legge quel file.
 - [ ] Dopo una settimana senza aprire l'app i dati ci sono ancora.
 
+### Nutrizione
+
+- [ ] **Scansiona** chiede il permesso della fotocamera, si apre quella posteriore e legge un prodotto vero entro pochi secondi.
+- [ ] Legge anche con poca luce, su una confezione curva e su un codice piccolo (8 cifre).
+- [ ] Chiudendo il pannello, o passando a un'altra app, il puntino verde della fotocamera si spegne.
+- [ ] Riaprendo l'app: il permesso viene chiesto di nuovo o è ricordato? (Dipende da iOS, non dall'app.)
+- [ ] Negando il permesso si può comunque scrivere il codice a mano.
+- [ ] La tastiera non copre il pulsante "Aggiungi" quando scrivi la quantità.
+- [ ] In modalità aereo: la ricerca trova gli alimenti di base e un prodotto già usato si riconosce dal codice.
+
 A schermo bloccato il timer **non suona**: iOS sospende le app web. Il tempo resta comunque corretto.

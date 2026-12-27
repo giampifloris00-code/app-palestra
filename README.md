@@ -21,3 +21,5 @@ Design e piano sono in `docs/superpowers/`.
 
 - Alimenti di base: USDA FoodData Central, SR Legacy (pubblico dominio, CC0). `scripts/foods-map.json` abbina i nomi italiani alle voci USDA; `npm run foods` rigenera `src/data/foods.ts`.
 - Prodotti confezionati: [Open Food Facts](https://world.openfoodfacts.org), licenza ODbL, letti solo quando l'utente cerca o scansiona.
+
+Peso dell'app la prima volta: circa 0,6 MB compressi (1,5 MB sul telefono), di cui 0,4 per il lettore di codici a barre ([zxing-wasm](https://github.com/Sec-ant/zxing-wasm), MIT). Poi funziona senza rete.

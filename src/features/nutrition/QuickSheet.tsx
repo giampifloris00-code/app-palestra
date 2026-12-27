@@ -18,7 +18,7 @@ export function QuickSheet(p: {
   const ok = kcal !== null && !Object.values(invalid).some(Boolean);
   return (
     <Sheet title="Aggiunta rapida" onClose={p.onClose}>
-      <NumberField label="Calorie" unit="kcal" required min={1} max={10_000} value={kcal} onChange={setKcal} onInvalid={mark('kcal')} />
+      <NumberField label="Calorie" unit="kcal" min={1} max={10_000} value={kcal} onChange={setKcal} onInvalid={mark('kcal')} />
       <label className="field">Nome (facoltativo)
         <input className="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Aggiunta rapida" />
       </label>

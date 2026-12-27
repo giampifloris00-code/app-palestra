@@ -24,7 +24,7 @@ export function Summary({ total, energy }: { total: Total; energy: Energy | null
     <section className="card" aria-label="Riepilogo">
       {t ? (
         <a className="big-link" href="#/nutrizione/obiettivo">
-          <strong className="big">{amount}</strong> {words} {formatWhole(t.kcal)} <span className="muted small">kcal, obiettivo stimato</span>
+          <strong className="big">{amount}</strong> {words} {formatWhole(t.kcal)} <small className="muted">kcal, obiettivo stimato</small>
         </a>
       ) : (
         <>
@@ -34,7 +34,7 @@ export function Summary({ total, energy }: { total: Total; energy: Energy | null
       )}
       <div className="grid2 macro-grid">
         <Macro label="Proteine" value={total.protein} target={t?.protein} />
-        <Macro label="Carboidrati" value={total.carbs} target={t?.carbs} />
+        <Macro label="Carb." value={total.carbs} target={t?.carbs} />
         <Macro label="Grassi" value={total.fat} target={t?.fat} />
         <Macro label="Fibre" value={total.fiber} target={t?.fiber} atLeast={total.fiberPartial} />
       </div>
