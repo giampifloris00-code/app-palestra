@@ -187,9 +187,8 @@ La scheda **Oggi** unisce allenamento previsto, calorie e macro rimanenti e peso
 
 - ~~Coefficienti DOTS~~: verificati nel codice di OpenPowerlifting
   (`crates/coefficients/src/dots.rs`); i valori di riferimento sono nel piano.
-- Accesso diretto dal browser a Open Food Facts (CORS), limiti di richieste e requisiti
-  di identificazione: prima attività della fase 2. Se non è possibile, si include un
-  estratto dei prodotti italiani.
+- ~~Accesso diretto dal browser a Open Food Facts~~: verificato il 2026-12-27, funziona
+  sia per codice sia per nome. Dettagli nel piano della fase 2.
 - Sul telefono dell'utente: schermo acceso, suono, fotocamera, Condividi e
   conservazione dei dati.
 
