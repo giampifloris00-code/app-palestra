@@ -1,6 +1,9 @@
 import { EXERCISES } from '../data/exercises';
-import type { BackupV1 } from '../domain/backup';
-import type { BodyweightEntry, Exercise, Settings, SkillProgress, Template, Workout } from '../domain/types';
+import type { BackupV2 } from '../domain/backup';
+import type { CompleteDay } from '../domain/energy';
+import type {
+  BodyweightEntry, DiaryEntry, Exercise, Food, Meal, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
+} from '../domain/types';
 import { db } from './db';
 
 const defaultSettings = (now: number): Settings => ({
@@ -102,10 +105,96 @@ export async function saveSkill(p: SkillProgress): Promise<void> {
   await db.skills.put(p);
 }
 
-export async function exportBackup(now: number): Promise<BackupV1> {
+export async function entriesOf(date: string): Promise<DiaryEntry[]> {
+  return db.diary.where('date').equals(date).sortBy('createdAt');
+}
+
+export async function saveEntries(entries: DiaryEntry[]): Promise<void> {
+  await db.diary.bulkPut(entries);
+}
+
+export async function removeEntry(id: string): Promise<void> {
+  await db.diary.delete(id);
+}
+
+/** Copia un giorno, o un suo pasto, aggiungendolo a quello che c'è già. */
+export async function copyDay(from: string, to: string, meal?: Meal): Promise<void> {
+  await db.transaction('rw', db.diary, async () => {
+    const entries = (await entriesOf(from)).filter((e) => meal === undefined || e.meal === meal);
+    const now = Date.now();
+    await db.diary.bulkAdd(entries.map((e, i) => ({ ...e, id: crypto.randomUUID(), date: to, createdAt: now + i })));
+  });
+}
+
+export async function isComplete(date: string): Promise<boolean> {
+  return (await db.diaryDays.get(date))?.complete ?? false;
+}
+
+export async function setComplete(date: string, complete: boolean): Promise<void> {
+  await db.diaryDays.put({ date, complete });
+}
+
+/** Un giorno segnato completo ma vuoto è quasi certamente una svista: non conta come digiuno. */
+export async function completeDays(): Promise<CompleteDay[]> {
+  const complete = await db.diaryDays.filter((d) => d.complete).primaryKeys();
+  const kcal = new Map<string, number>();
+  for (const e of await db.diary.where('date').anyOf(complete).toArray())
+    kcal.set(e.date, (kcal.get(e.date) ?? 0) + e.nutrients.kcal);
+  return [...kcal].map(([date, total]) => ({ date, kcal: total }));
+}
+
+export async function saveFood(f: Food): Promise<void> {
+  await db.foods.put(f);
+}
+
+export async function ownFoods(): Promise<Food[]> {
+  return db.foods.filter((f) => !f.archived).toArray();
+}
+
+export async function archivedFoods(): Promise<Food[]> {
+  return db.foods.filter((f) => f.archived).toArray();
+}
+
+export async function foodByBarcode(code: string): Promise<Food | undefined> {
+  return db.foods.where('barcode').equals(code).filter((f) => !f.archived).first();
+}
+
+export async function removeFood(id: string): Promise<void> {
+  await db.foods.update(id, { archived: true });
+}
+
+export async function restoreFood(id: string): Promise<void> {
+  await db.foods.update(id, { archived: false });
+}
+
+export async function savedMeals(): Promise<SavedMeal[]> {
+  return (await db.savedMeals.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+}
+
+export async function saveMeal(m: SavedMeal): Promise<void> {
+  await db.savedMeals.put(m);
+}
+
+export async function removeMeal(id: string): Promise<void> {
+  await db.savedMeals.delete(id);
+}
+
+export async function getProfile(): Promise<NutritionProfile | null> {
+  return (await db.nutrition.get('profilo')) ?? null;
+}
+
+export async function saveProfile(p: NutritionProfile): Promise<void> {
+  await db.nutrition.put(p);
+}
+
+export async function diaryDayCount(): Promise<number> {
+  return (await db.diary.orderBy('date').uniqueKeys()).length;
+}
+
+export async function exportBackup(now: number): Promise<BackupV2> {
   return db.transaction('r', db.tables, async () => ({
     app: 'app-palestra' as const,
-    version: 1 as const,
+    version: 2 as const,
     exportedAt: now,
     data: {
       exercises: await db.exercises.toArray(),
@@ -114,12 +203,17 @@ export async function exportBackup(now: number): Promise<BackupV1> {
       bodyweights: await db.bodyweights.toArray(),
       skills: await db.skills.toArray(),
       settings: await getSettings(),
+      foods: await db.foods.toArray(),
+      diary: await db.diary.toArray(),
+      diaryDays: await db.diaryDays.toArray(),
+      savedMeals: await db.savedMeals.toArray(),
+      nutrition: await db.nutrition.toArray(),
     },
   }));
 }
 
 /** Sostituisce tutti i dati in un'unica transazione: se fallisce, non cambia nulla. */
-export async function restoreBackup(b: BackupV1): Promise<void> {
+export async function restoreBackup(b: BackupV2): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear();
     await db.exercises.bulkAdd(b.data.exercises);
@@ -128,6 +222,11 @@ export async function restoreBackup(b: BackupV1): Promise<void> {
     await db.bodyweights.bulkAdd(b.data.bodyweights);
     await db.skills.bulkAdd(b.data.skills);
     await db.settings.add(b.data.settings);
+    await db.foods.bulkAdd(b.data.foods);
+    await db.diary.bulkAdd(b.data.diary);
+    await db.diaryDays.bulkAdd(b.data.diaryDays);
+    await db.savedMeals.bulkAdd(b.data.savedMeals);
+    await db.nutrition.bulkAdd(b.data.nutrition);
     await seedCatalog(); // un backup vecchio può non avere gli esercizi aggiunti dopo
   });
 }

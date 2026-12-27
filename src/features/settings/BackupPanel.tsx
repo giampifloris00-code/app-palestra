@@ -17,9 +17,9 @@ const date = (at: number) => new Date(at).toLocaleDateString('it-IT', { day: 'nu
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function describe(p: Extract<ParseResult, { ok: true }>): string {
-  const { workouts, templates, firstAt, lastAt } = p.summary;
+  const { workouts, templates, firstAt, lastAt, diaryDays } = p.summary;
   const period = firstAt === null ? '' : firstAt === lastAt ? ` del ${date(firstAt)}` : ` dal ${date(firstAt)} al ${date(lastAt!)}`;
-  return `Il file contiene ${count(workouts, 'allenamento', 'allenamenti')}${period} e ${count(templates, 'scheda', 'schede')}. ` +
+  return `Il file contiene ${count(workouts, 'allenamento', 'allenamenti')}${period}, ${count(templates, 'scheda', 'schede')} e ${count(diaryDays, 'giorno', 'giorni')} di diario alimentare. ` +
     'I dati che hai ora vengono sostituiti, compreso un eventuale allenamento in corso.';
 }
 

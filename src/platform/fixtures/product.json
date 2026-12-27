@@ -1,0 +1,27 @@
+{
+ "code": "8076800195057",
+ "product": {
+  "brands": "Barilla, BARILLA NORGE ASbarilla",
+  "code": "8076800195057",
+  "nutriments": {
+   "carbohydrates_100g": 71,
+   "energy-kcal_100g": 359,
+   "energy-kj_100g": 1521,
+   "energy_100g": 1521,
+   "fat_100g": 2,
+   "fiber_100g": 3,
+   "proteins_100g": 13
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Spaghetti Nº5",
+  "product_name_it": "Spaghetti n.5",
+  "product_quantity": 500,
+  "product_quantity_unit": "g",
+  "quantity": "500 g",
+  "serving_quantity": 85
+ },
+ "status": 1,
+ "status_verbose": "product found"
+}

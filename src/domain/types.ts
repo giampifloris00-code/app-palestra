@@ -192,3 +192,6 @@ export interface NutritionProfile {
   proteinPerKg: number;
   fatPerKg: number;
 }
+
+/** Alimento ancora da completare: `null` è un valore sconosciuto, non zero. */
+export type FoodDraft = Omit<Food, 'per100'> & { per100: { [K in keyof Nutrients]: number | null } };

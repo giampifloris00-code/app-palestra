@@ -1,17 +1,28 @@
-import type { BodyweightEntry, Exercise, Settings, SkillProgress, Template, Workout } from './types';
+import type {
+  BodyweightEntry, DiaryDay, DiaryEntry, Exercise, Food, NutritionProfile, SavedMeal, Settings, SkillProgress, Template, Workout,
+} from './types';
 
-export interface BackupV1 {
+export interface BackupV2 {
   app: 'app-palestra';
-  version: 1;
+  version: 2;
   exportedAt: number;
   data: {
     exercises: Exercise[]; templates: Template[]; workouts: Workout[];
     bodyweights: BodyweightEntry[]; skills: SkillProgress[]; settings: Settings;
+    foods: Food[]; diary: DiaryEntry[]; diaryDays: DiaryDay[]; savedMeals: SavedMeal[]; nutrition: NutritionProfile[];
   };
 }
 
+export interface BackupSummary {
+  workouts: number;
+  templates: number;
+  firstAt: number | null;
+  lastAt: number | null;
+  diaryDays: number;
+}
+
 export type ParseResult =
-  | { ok: true; backup: BackupV1; summary: { workouts: number; templates: number; firstAt: number | null; lastAt: number | null } }
+  | { ok: true; backup: BackupV2; summary: BackupSummary }
   | { ok: false; reason: string };
 
 type Check = (x: unknown) => boolean;
@@ -52,6 +63,26 @@ const dataShape = shape({
   }),
 });
 
+const day: Check = (x) => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
+const nutrients = shape({ kcal: num, protein: num, carbs: num, fat: num, fiber: nullable(num) });
+const mealItem = { foodId: nullable(str), name: str, grams: nullable(num), nutrients };
+const nutritionShape = shape({
+  foods: list(shape({
+    id: str, name: str, brand: nullable(str), source: oneOf('base', 'off', 'proprio'), barcode: nullable(str), per100: nutrients,
+    portions: list(shape({ name: str, grams: num })), archived: bool, updatedAt: num,
+    recipe: nullable(shape({ items: list(shape({ foodId: str, name: str, grams: num, per100: nutrients })), cookedGrams: nullable(num) })),
+  })),
+  diary: list(shape({ id: str, date: day, meal: oneOf('colazione', 'pranzo', 'cena', 'spuntini'), createdAt: num, ...mealItem })),
+  diaryDays: list(shape({ date: day, complete: bool })),
+  savedMeals: list(shape({ id: str, name: str, items: list(shape(mealItem)) })),
+  nutrition: list(shape({
+    id: oneOf('profilo'), birthYear: num, heightCm: num, activity: (x) => [1.2, 1.375, 1.55, 1.725].includes(x as number),
+    goal: oneOf('perdere', 'mantenere', 'aumentare'), weeklyRate: num, proteinPerKg: num, fatPerKg: num,
+  })),
+});
+/** La versione 1 non aveva la nutrizione. */
+const noNutrition = { foods: [], diary: [], diaryDays: [], savedMeals: [], nutrition: [] };
+
 const DAMAGED = 'Il file è danneggiato: alcuni dati mancano o non sono leggibili.';
 const fail = (reason: string): ParseResult => ({ ok: false, reason });
 const unique = (keys: string[]) => new Set(keys).size === keys.length;
@@ -65,14 +96,16 @@ export function parseBackup(text: string): ParseResult {
   }
   if (typeof file !== 'object' || file === null || file.app !== 'app-palestra')
     return fail('Questo file non è un backup di Palestra.');
-  if (typeof file.version === 'number' && file.version > 1)
+  if (typeof file.version === 'number' && file.version > 2)
     return fail('Il backup è stato creato da una versione più recente dell’app. Aggiorna l’app e riprova.');
-  if (file.version !== 1 || !num(file.exportedAt) || !dataShape(file.data)) return fail(DAMAGED);
+  if (![1, 2].includes(file.version as number) || !num(file.exportedAt) || !dataShape(file.data)) return fail(DAMAGED);
+  if (file.version === 1) file = { ...file, version: 2, data: { ...(file.data as object), ...noNutrition } };
+  if (!nutritionShape(file.data)) return fail(DAMAGED);
 
-  const backup = file as unknown as BackupV1;
-  const { exercises, templates, workouts, bodyweights, skills } = backup.data;
-  const tables = [exercises, templates, workouts].map((t) => t.map((x) => x.id));
-  if (![...tables, bodyweights.map((b) => b.date), skills.map((s) => s.skillId)].every(unique)) return fail(DAMAGED);
+  const backup = file as unknown as BackupV2;
+  const { exercises, templates, workouts, bodyweights, skills, foods, diary, diaryDays, savedMeals, nutrition } = backup.data;
+  const tables = [exercises, templates, workouts, foods, diary, savedMeals, nutrition].map((t) => t.map((x) => x.id));
+  if (![...tables, bodyweights.map((b) => b.date), diaryDays.map((d) => d.date), skills.map((s) => s.skillId)].every(unique)) return fail(DAMAGED);
 
   const known = new Set(exercises.map((e) => e.id));
   const used = [...workouts, ...templates].flatMap((x) => x.exercises.map((e) => e.exerciseId));
@@ -82,12 +115,14 @@ export function parseBackup(text: string): ParseResult {
   const times = workouts.map((w) => w.startedAt).sort((a, b) => a - b);
   return {
     ok: true, backup,
-    summary: { workouts: workouts.length, templates: templates.length, firstAt: times[0] ?? null, lastAt: times.at(-1) ?? null },
+    summary: { workouts: workouts.length, templates: templates.length, firstAt: times[0] ?? null, lastAt: times.at(-1) ?? null,
+      diaryDays: new Set(diary.map((e) => e.date)).size },
   };
 }
 
 const WEEK_MS = 7 * 86_400_000;
 
-export function backupDue(settings: Settings, finishedCount: number, now: number): boolean {
-  return finishedCount > 0 && now - (settings.lastBackupAt ?? settings.firstUseAt) > WEEK_MS;
+/** `saved`: allenamenti finiti e giorni di diario. */
+export function backupDue(settings: Settings, saved: number, now: number): boolean {
+  return saved > 0 && now - (settings.lastBackupAt ?? settings.firstUseAt) > WEEK_MS;
 }

@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, expect, test } from 'vitest';
 import { db } from '../db/db';
-import { exportBackup, restoreBackup, saveBodyweight, saveSettings, saveSkill, saveTemplate, saveWorkout, seedCatalog } from '../db/repositories';
-import { aSet, aTemplate, aWorkout, aWorkoutExercise } from '../test-utils';
+import { exportBackup, restoreBackup, saveBodyweight, saveEntries, saveFood, saveMeal, saveProfile, saveSettings, saveSkill, saveTemplate, saveWorkout, seedCatalog, setComplete } from '../db/repositories';
+import { aFood, anEntry, aProfile, aSet, aTemplate, aWorkout, aWorkoutExercise } from '../test-utils';
 import { backupDue, parseBackup } from './backup';
 import type { Settings } from './types';
 
@@ -18,6 +19,12 @@ beforeEach(async () => {
   await saveBodyweight({ date: '2026-01-05', kg: 80.4 });
   await saveSkill({ skillId: 'planche', level: 1, targets: { 1: { sets: 4, amount: 8 } } });
   await saveSettings({ sex: 'M' });
+  const food = aFood({ recipe: { items: [{ foodId: 'base:uovo', name: 'Uovo', grams: 50, per100: aFood().per100 }], cookedGrams: null } });
+  await saveFood(food);
+  await saveEntries([anEntry({ foodId: food.id }), anEntry({ grams: null }), anEntry({ date: '2026-01-06' })]);
+  await setComplete('2026-01-05', true);
+  await saveMeal({ id: 'm1', name: 'Pranzo solito', items: [{ foodId: null, name: 'Riso', grams: 80, nutrients: food.per100 }] });
+  await saveProfile(aProfile());
 });
 
 const good = async () => JSON.parse(JSON.stringify(await exportBackup(99)));
@@ -30,11 +37,36 @@ test('esportare, svuotare e ripristinare restituisce gli stessi dati', async () 
   const before = await snapshot();
   const parsed = parseBackup(JSON.stringify(await exportBackup(99)));
   if (!parsed.ok) throw new Error(parsed.reason);
-  expect(parsed.backup).toMatchObject({ app: 'app-palestra', version: 1, exportedAt: 99 });
-  expect(parsed.summary).toEqual({ workouts: 2, templates: 1, firstAt: 10, lastAt: 20 });
+  expect(parsed.backup).toMatchObject({ app: 'app-palestra', version: 2, exportedAt: 99 });
+  expect(parsed.summary).toEqual({ workouts: 2, templates: 1, firstAt: 10, lastAt: 20, diaryDays: 2 });
   await clear();
   await restoreBackup(parsed.backup);
   expect(await snapshot()).toEqual(before);
+});
+
+test('un backup della prima versione si ripristina ancora', async () => {
+  const text = readFileSync('src/domain/fixtures/backup-v1.json', 'utf8');
+  const parsed = parseBackup(text);
+  if (!parsed.ok) throw new Error(parsed.reason);
+  expect(parsed.summary).toMatchObject({ workouts: 2, templates: 1, diaryDays: 0 });
+  await restoreBackup(parsed.backup);
+  const { data } = JSON.parse(text);
+  expect((await snapshot()).workouts).toEqual(expect.arrayContaining(data.workouts));
+  expect((await snapshot()).bodyweights).toEqual(data.bodyweights);
+  expect((await snapshot()).diary).toEqual([]);
+  expect((await snapshot()).nutrition).toEqual([]);
+});
+
+test('valori alimentari non validi vengono rifiutati', async () => {
+  const f = await good();
+  f.data.diary[0].nutrients.kcal = 'molte';
+  expect(reason(f)).toContain('danneggiato');
+  const g = await good();
+  delete g.data.foods;
+  expect(reason(g)).toContain('danneggiato');
+  const h = await good();
+  h.data.diary.push(h.data.diary[0]);
+  expect(reason(h)).toContain('danneggiato');
 });
 
 test('rifiuta i file non validi spiegando il motivo', async () => {
@@ -42,7 +74,7 @@ test('rifiuta i file non validi spiegando il motivo', async () => {
   expect(reason(text.slice(0, -40))).toMatch(/incompleto|danneggiato/);
   expect(reason({ ...(await good()), app: 'altro' })).toMatch(/non è un backup/);
   expect(reason('null')).toMatch(/non è un backup/);
-  expect(reason({ ...(await good()), version: 2 })).toMatch(/versione più recente/);
+  expect(reason({ ...(await good()), version: 3 })).toMatch(/versione più recente/);
 });
 
 test.each<[string, (b: any) => void]>([

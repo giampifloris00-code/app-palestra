@@ -1,0 +1,87 @@
+{
+ "hits": [
+  {
+   "code": "8017596065704",
+   "brands": [
+    "xx:Fresche Fette"
+   ],
+   "quantity": "140 g",
+   "serving_quantity": 70.0,
+   "nutriments": {
+    "energy-kcal_100g": 93.0,
+    "energy-kj_100g": 394.0,
+    "fat_100g": 1.0,
+    "carbohydrates_100g": 3.0,
+    "proteins_100g": 18.0
+   },
+   "product_name": "Petto di Pollo al Forno",
+   "product_name_it": "Petto di Pollo al Forno"
+  },
+  {
+   "code": "8001120865649",
+   "brands": [
+    "xx:coop",
+    "xx:Origine"
+   ],
+   "quantity": "250g",
+   "serving_quantity": 125.0,
+   "product_name": "Petto di pollo",
+   "product_name_it": "Petto di pollo",
+   "nutriments": {}
+  },
+  {
+   "code": "8004030925021",
+   "brands": [
+    "xx:Simmenthal"
+   ],
+   "quantity": "160 g",
+   "nutriments": {
+    "energy-kcal_100g": 168.0,
+    "energy-kj_100g": 699.0,
+    "fat_100g": 9.5,
+    "carbohydrates_100g": 10.0,
+    "proteins_100g": 9.0,
+    "fiber_100g": 3.0
+   },
+   "product_name": "Insalate di Pollo Farro e verdure dell'orto",
+   "product_name_it": "Insalate di Pollo Farro e verdure dell'orto"
+  },
+  {
+   "code": "2012062005044",
+   "quantity": "500 g",
+   "serving_quantity": 100.0,
+   "product_name": "petto di pollo",
+   "product_name_it": "petto di pollo",
+   "nutriments": {}
+  },
+  {
+   "code": "2034080005080",
+   "product_name": "Petto di pollo",
+   "product_name_it": "Petto di pollo",
+   "nutriments": {}
+  },
+  {
+   "code": "2064090004643",
+   "brands": [
+    "xx:conad"
+   ],
+   "quantity": "400g",
+   "product_name": "petto di pollo",
+   "product_name_it": "petto di pollo",
+   "nutriments": {}
+  },
+  {
+   "code": "2064090004735",
+   "product_name": "Petto di pollo",
+   "product_name_it": "Petto di pollo",
+   "nutriments": {}
+  },
+  {
+   "code": "2080706005286",
+   "product_name": "Petto di pollo",
+   "product_name_it": "Petto di pollo",
+   "nutriments": {}
+  }
+ ],
+ "count": 607
+}

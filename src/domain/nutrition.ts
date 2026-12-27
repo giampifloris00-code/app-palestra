@@ -1,4 +1,4 @@
-import type { Nutrients, Recipe } from './types';
+import type { Food, FoodDraft, Nutrients, Recipe } from './types';
 
 export function forGrams(per100: Nutrients, grams: number): Nutrients {
   const x = (n: number) => (n * grams) / 100;
@@ -41,4 +41,14 @@ export function recipePer100({ items, cookedGrams }: Recipe): Nutrients {
     kcal: x(total.kcal), protein: x(total.protein), carbs: x(total.carbs), fat: x(total.fat),
     fiber: total.fiberPartial ? null : x(total.fiber),
   };
+}
+
+const REQUIRED = ['kcal', 'protein', 'carbs', 'fat'] as const;
+export type MissingValue = (typeof REQUIRED)[number];
+
+export const missingValues = (draft: FoodDraft): MissingValue[] => REQUIRED.filter((k) => draft.per100[k] === null);
+
+/** `null` finché manca un valore necessario. */
+export function toFood(draft: FoodDraft): Food | null {
+  return missingValues(draft).length > 0 ? null : (draft as Food);
 }

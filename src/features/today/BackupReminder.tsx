@@ -1,12 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { finishedWorkouts, getSettings } from '../../db/repositories';
+import { diaryDayCount, finishedWorkouts, getSettings } from '../../db/repositories';
 import { backupDue } from '../../domain/backup';
 import { doBackup } from '../settings/doBackup';
 
 export function BackupReminder() {
   const [failed, setFailed] = useState(false);
-  const data = useLiveQuery(async () => ({ settings: await getSettings(), count: (await finishedWorkouts()).length }));
+  const data = useLiveQuery(async () => ({ settings: await getSettings(), count: (await finishedWorkouts()).length + (await diaryDayCount()) }));
   if (!data || !backupDue(data.settings, data.count, Date.now())) return null;
   const days = data.settings.lastBackupAt === null ? null : Math.floor((Date.now() - data.settings.lastBackupAt) / 86_400_000);
   return (
