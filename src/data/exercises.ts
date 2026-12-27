@@ -13,26 +13,26 @@ const M: Record<string, Muscle> = {
 const muscles = (s: string) => s.split(' ').filter(Boolean).map((k) => M[k]!);
 
 /** Righe: `Nome | principali | secondari`. */
-function group(disciplines: Discipline[], measure: Measure, rows: string, restSeconds: number | null = null): Exercise[] {
+function group(disciplines: Discipline[], measure: Measure, rows: string): Exercise[] {
   return rows.trim().split('\n').map((row) => {
     const [name, primary, secondary] = row.split('|').map((x) => x.trim()) as [string, string, string];
     return {
       id: slug(name), name, disciplines, measure, primary: muscles(primary), secondary: muscles(secondary),
-      restSeconds, incrementKg: 2.5, custom: false, archived: false,
+      restSeconds: null, incrementKg: 2.5, custom: false, archived: false,
     };
   });
 }
 
 export const EXERCISES: Exercise[] = [
   ...group(['sbd', 'streetlifting'], 'weight_reps', `
-    Squat | qu gl | fe lo ad`, 180),
+    Squat | qu gl | fe lo ad`),
   ...group(['sbd'], 'weight_reps', `
     Panca piana | pe | tr sp
-    Stacco | fe gl lo | do qu av`, 180),
+    Stacco | fe gl lo | do qu av`),
   ...group(['streetlifting'], 'added_weight_reps', `
     Muscle-up zavorrato | do pe | tr bi sp av
     Trazioni zavorrate | do | bi av
-    Dip zavorrati | pe tr | sp`, 180),
+    Dip zavorrati | pe tr | sp`),
 
   ...group(['sbd'], 'weight_reps', `
     Squat low bar | gl qu | fe lo

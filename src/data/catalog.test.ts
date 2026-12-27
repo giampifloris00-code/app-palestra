@@ -18,13 +18,13 @@ test('ogni esercizio ha muscoli principali, distinti dai secondari', () => {
   }
 });
 
-test.each(['squat', 'panca-piana', 'stacco'])('%s è una alzata SBD con recupero lungo', (id) => {
-  expect(byId.get(id)).toMatchObject({ measure: 'weight_reps', restSeconds: 180 });
+test.each(['squat', 'panca-piana', 'stacco'])('%s è una alzata SBD e usa il recupero delle impostazioni', (id) => {
+  expect(byId.get(id)).toMatchObject({ measure: 'weight_reps', restSeconds: null });
   expect(byId.get(id)!.disciplines).toContain('sbd');
 });
 
 test.each(['muscle-up-zavorrato', 'trazioni-zavorrate', 'dip-zavorrati'])('%s è streetlifting', (id) => {
-  expect(byId.get(id)).toMatchObject({ measure: 'added_weight_reps', restSeconds: 180 });
+  expect(byId.get(id)).toMatchObject({ measure: 'added_weight_reps', restSeconds: null });
   expect(byId.get(id)!.disciplines).toContain('streetlifting');
 });
 
