@@ -31,7 +31,7 @@ export function StartCard() {
         <button key={t.id} type="button" className="btn primary" aria-label={`Inizia ${t.name}`} onClick={() => begin(t)}>{t.name}</button>
       ))}
       <button type="button" className="btn" onClick={() => begin(null)}>Allenamento libero</button>
-      {templates.length === 0 && <a className="link" href="#/allenamento">Crea la tua prima scheda</a>}
+      {templates.length === 0 && <a className="link" href="#/programmi">Scegli una scheda pronta</a>}
     </section>
   );
 }

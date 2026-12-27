@@ -208,6 +208,14 @@ a.chip[aria-current] { background: var(--text); color: var(--bg); }
 .stat > span { font-size: 13px; font-weight: 600; color: var(--muted); }
 .stat strong { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; }
 .stat small { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.program small { white-space: normal; }
+.plan { list-style: none; margin: 0; padding: 0; }
+.plan li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; }
+.plan li + li { border-top: 1px solid var(--line); }
+.plan li > span { flex: 1; min-width: 0; }
+.plan li > b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan small { display: block; font-size: 14px; color: var(--muted); }
+.evidence .link { display: flex; }
 .lift strong { font-size: 22px; text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .lift strong small { font-size: 12px; }
 .pager { display: flex; align-items: center; justify-content: space-between; }

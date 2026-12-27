@@ -27,7 +27,7 @@ export function TemplatesScreen() {
       </header>
       {workout && <button type="button" className="btn primary" onClick={() => go('/sessione')}>Riprendi allenamento</button>}
       {data?.length === 0 && (
-        <p className="empty">Crea la prima scheda con gli esercizi, le serie e i recuperi che usi di solito.</p>
+        <p className="empty">Scegli una scheda pronta per la tua disciplina, o creane una con gli esercizi, le serie e i recuperi che usi di solito.</p>
       )}
       <ul className="list">
         {data?.map((t) => (
@@ -40,6 +40,7 @@ export function TemplatesScreen() {
         ))}
       </ul>
       <button type="button" className="btn primary" onClick={() => void create()}>Nuova scheda</button>
+      <a className="btn" href="#/programmi">Schede pronte</a>
     </main>
   );
 }

@@ -80,6 +80,11 @@ export async function saveTemplate(t: Template): Promise<void> {
   await db.templates.put(t);
 }
 
+/** Tutte o nessuna: una scheda pronta a metà confonderebbe. */
+export async function saveTemplates(list: Template[]): Promise<void> {
+  await db.transaction('rw', db.templates, async () => { await db.templates.bulkAdd(list); });
+}
+
 export async function deleteTemplate(id: string): Promise<void> {
   await db.templates.delete(id);
 }

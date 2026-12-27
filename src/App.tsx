@@ -1,5 +1,7 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ExercisesScreen } from './features/workout/ExercisesScreen';
+import { ProgramScreen } from './features/workout/ProgramScreen';
+import { ProgramsScreen } from './features/workout/ProgramsScreen';
 import { TemplateEditor } from './features/workout/TemplateEditor';
 import { TemplatesScreen } from './features/workout/TemplatesScreen';
 import { ActiveWorkoutProvider } from './features/workout/ActiveWorkout';
@@ -26,6 +28,8 @@ function Screen({ path }: { path: string }) {
   switch (section) {
     case 'allenamento': return <TemplatesScreen />;
     case 'scheda': return <TemplateEditor key={id} id={id ?? ''} />;
+    case 'programmi': return <ProgramsScreen tab={id} />;
+    case 'programma': return <ProgramScreen key={id} id={id ?? ''} />;
     case 'sessione': return <SessionScreen />;
     case 'esercizi': return <ExercisesScreen />;
     case 'progressi': return id === 'esercizio' ? <ExerciseProgress key={detail} id={detail ?? ''} /> : <ProgressScreen tab={id} />;
@@ -43,7 +47,7 @@ function Screen({ path }: { path: string }) {
 }
 
 const TAB_OF: Record<string, string> = {
-  scheda: '/allenamento', esercizi: '/allenamento', sessione: '/allenamento', storico: '/progressi', impostazioni: '/oggi',
+  scheda: '/allenamento', programmi: '/allenamento', programma: '/allenamento', esercizi: '/allenamento', sessione: '/allenamento', storico: '/progressi', impostazioni: '/oggi',
   alimenti: '/nutrizione', ricetta: '/nutrizione',
 };
 
