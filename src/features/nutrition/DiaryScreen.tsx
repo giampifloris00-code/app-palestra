@@ -12,6 +12,7 @@ import { ConfirmSheet } from '../../ui/Sheet';
 import { useNow } from '../../ui/useNow';
 import { FoodSheet } from './FoodSheet';
 import { QuickSheet } from './QuickSheet';
+import { SaveMealSheet } from './SaveMealSheet';
 import { Summary } from './Summary';
 import { useEnergy } from './useEnergy';
 import { useFoods } from './useFoods';
@@ -40,7 +41,7 @@ function EntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose(): void }) 
   );
 }
 
-function MealSection(p: { meal: Meal; date: string; entries: DiaryEntry[]; canCopy: boolean; onOpen(e: DiaryEntry): void }) {
+function MealSection(p: { meal: Meal; date: string; entries: DiaryEntry[]; canCopy: boolean; onOpen(e: DiaryEntry): void; onSaveMeal(): void }) {
   return (
     <section className="meal" aria-label={capitalize(p.meal)}>
       <header>
@@ -60,6 +61,7 @@ function MealSection(p: { meal: Meal; date: string; entries: DiaryEntry[]; canCo
           ))}
         </ul>
       )}
+      {p.entries.length > 0 && <button type="button" className="link plain" onClick={p.onSaveMeal}>Salva come pasto</button>}
       {p.canCopy && (
         <button type="button" className="link plain" onClick={() => guardSave('copia', () => copyDay(addDays(p.date, -1), p.date, p.meal))}>Copia da ieri</button>
       )}
@@ -75,6 +77,7 @@ export function DiaryScreen({ day }: { day: string | undefined }) {
   }), [date]);
   const energy = useEnergy(date);
   const [open, setOpen] = useState<DiaryEntry | null>(null);
+  const [saving, setSaving] = useState<Meal | null>(null);
   const [low, setLow] = useState(false);
   if (!data || energy === undefined) return <main className="screen" />;
 
@@ -93,7 +96,8 @@ export function DiaryScreen({ day }: { day: string | undefined }) {
       </header>
       <Summary total={total} energy={energy} />
       {MEALS.map((meal) => (
-        <MealSection key={meal} meal={meal} date={date} entries={entries.filter((e) => e.meal === meal)} canCopy={copyable.includes(meal)} onOpen={setOpen} />
+        <MealSection key={meal} meal={meal} date={date} entries={entries.filter((e) => e.meal === meal)} canCopy={copyable.includes(meal)}
+          onOpen={setOpen} onSaveMeal={() => setSaving(meal)} />
       ))}
       {copyable.length > 1 && (
         <button type="button" className="btn" onClick={() => guardSave('copia', () => copyDay(addDays(date, -1), date))}>Copia tutto da ieri</button>
@@ -105,11 +109,13 @@ export function DiaryScreen({ day }: { day: string | undefined }) {
           <p className="muted small">Segnala quando hai registrato tutto: solo le giornate complete servono a calcolare il tuo consumo.</p>
         </>
       )}
+      <a className="btn" href="#/alimenti">Alimenti, ricette e pasti salvati</a>
       {low && (
         <ConfirmSheet title="La giornata è davvero completa?" confirm="È completa" onClose={() => setLow(false)}
           text={`Hai registrato solo ${formatWhole(total.kcal)} kcal. Se manca qualcosa, il consumo calcolato risulterebbe troppo basso.`}
           onConfirm={() => { mark(true); setLow(false); }} />
       )}
+      {saving && <SaveMealSheet entries={entries.filter((e) => e.meal === saving)} onClose={() => setSaving(null)} />}
       {open && <EntrySheet entry={open} onClose={() => setOpen(null)} />}
     </main>
   );

@@ -164,6 +164,11 @@ export async function removeFood(id: string): Promise<void> {
   await db.foods.update(id, { archived: true });
 }
 
+/** Per sempre: solo per ciò che non è mai stato usato. */
+export async function deleteFood(id: string): Promise<void> {
+  await db.foods.delete(id);
+}
+
 export async function restoreFood(id: string): Promise<void> {
   await db.foods.update(id, { archived: false });
 }

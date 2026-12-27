@@ -57,7 +57,7 @@ test('modifica la quantità di una voce, o la elimina', async ({ page }) => {
   await expect(page.getByLabel('Quantità')).toHaveValue('100');
   await page.getByLabel('Quantità').fill('80');
   await expect(page.getByRole('dialog')).toContainText('287 kcal');
-  await page.getByRole('button', { name: 'Salva' }).click();
+  await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await expect(meal(page, 'Pranzo')).toContainText('287 kcal');
   await settled(page);
   await page.reload();

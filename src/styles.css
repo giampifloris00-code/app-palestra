@@ -271,3 +271,8 @@ a.chip[aria-current] { background: var(--text); color: var(--bg); }
 .toggle[aria-pressed='true']::before { content: '✓'; margin-right: 8px; }
 .macros { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 15px; color: var(--muted); }
 .macros strong { flex-basis: 100%; font-size: 26px; color: var(--text); }
+.notice { padding: 10px 12px; border-radius: 10px; background: var(--raised); }
+.added { color: var(--green); font-weight: 600; }
+.added:empty { display: none; }
+.list-item:disabled { opacity: 0.6; }
+details > .link { cursor: pointer; }
