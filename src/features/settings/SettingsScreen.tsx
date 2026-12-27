@@ -1,6 +1,7 @@
 import { getSettings, saveSettings } from '../../db/repositories';
 import { formatKg } from '../../domain/numbers';
 import type { Settings, Sex } from '../../domain/types';
+import { BackupPanel } from './BackupPanel';
 import { NumberField } from '../../ui/NumberField';
 import { useDocument } from '../../ui/useDocument';
 
@@ -16,6 +17,7 @@ export function SettingsScreen() {
     <main className="screen">
       <header className="screen-head"><a className="back" href="#/oggi">Oggi</a></header>
       <h1>Impostazioni</h1>
+      <BackupPanel />
       <section className="card" aria-label="Recupero">
         <h2>Recupero</h2>
         <div className="grid2">

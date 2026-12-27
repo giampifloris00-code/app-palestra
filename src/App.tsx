@@ -1,3 +1,4 @@
+import { useRegisterSW } from 'virtual:pwa-register/react';
 import { ExercisesScreen } from './features/workout/ExercisesScreen';
 import { TemplateEditor } from './features/workout/TemplateEditor';
 import { TemplatesScreen } from './features/workout/TemplatesScreen';
@@ -10,6 +11,7 @@ import { ExerciseProgress } from './features/progress/ExerciseProgress';
 import { ProgressScreen } from './features/progress/ProgressScreen';
 import { WorkoutDetail } from './features/progress/WorkoutDetail';
 import { TabBar } from './ui/TabBar';
+import { UpdateBanner } from './ui/UpdateBanner';
 import { useSaveFailed } from './ui/saveError';
 import { useHashRoute } from './ui/route';
 
@@ -44,11 +46,20 @@ export function App() {
   const { path } = useHashRoute();
   const section = path.split('/')[1] ?? '';
   const saveFailed = useSaveFailed();
+  const { needRefresh: [updateReady], updateServiceWorker } = useRegisterSW({
+    // Un'app in Home può restare aperta per giorni: si controlla a ogni ritorno in primo piano.
+    onRegisteredSW(_url, registration) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void registration?.update().catch(() => {});
+      });
+    },
+  });
   return (
     <ActiveWorkoutProvider>
       {saveFailed && (
         <p className="banner" role="alert">L’ultima modifica non è stata salvata. Controlla lo spazio libero sul telefono e riprova.</p>
       )}
+      <UpdateBanner ready={updateReady} onUpdate={() => void updateServiceWorker(true)} />
       <Screen path={path} />
       <RestBar />
       <TabBar path={TAB_OF[section] ?? `/${section}`} />

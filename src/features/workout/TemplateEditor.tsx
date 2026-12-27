@@ -8,6 +8,7 @@ import { NumberField } from '../../ui/NumberField';
 import { go } from '../../ui/route';
 import { ConfirmSheet, Sheet } from '../../ui/Sheet';
 import { useDocument } from '../../ui/useDocument';
+import { useActiveWorkout } from './ActiveWorkout';
 import { ExercisePicker } from './ExercisePicker';
 
 export const RPE_VALUES = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
@@ -68,6 +69,7 @@ export function TemplateEditor({ id }: { id: string }) {
   const exercises = useLiveQuery(() => db.exercises.toArray());
   const [picking, setPicking] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const active = useActiveWorkout();
   if (template === undefined || !exercises) return <main className="screen" />;
   if (template === null)
     return <main className="screen"><h1>Scheda non trovata</h1><a className="btn" href="#/allenamento">Torna alle schede</a></main>;
@@ -94,6 +96,9 @@ export function TemplateEditor({ id }: { id: string }) {
           onMove={(by) => move(i, by)} onRemove={() => setRows((rows) => rows.filter((r) => r.id !== row.id))} />
       ))}
       <button type="button" className="btn" onClick={() => setPicking(true)}>Aggiungi esercizio</button>
+      {template.exercises.length > 0 && active.workout === null && (
+        <button type="button" className="btn primary" onClick={() => void active.start(template).then(() => go('/sessione'))}>Inizia allenamento</button>
+      )}
       <button type="button" className="btn text-danger" onClick={() => setDeleting(true)}>Elimina scheda</button>
       {picking && (
         <Sheet title="Aggiungi esercizio" onClose={() => setPicking(false)}>

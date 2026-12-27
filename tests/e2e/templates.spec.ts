@@ -27,6 +27,7 @@ test('crea una scheda e la ritrova dopo aver ricaricato', async ({ page }) => {
   await expect(page.getByRole('region').first()).toHaveAccessibleName('Trazioni zavorrate');
   await expect(bench.getByLabel('RPE obiettivo')).toHaveValue('8');
 
+  await expect(page.getByRole('button', { name: 'Inizia allenamento' })).toBeVisible();
   await page.getByRole('link', { name: 'Allenamento' }).click();
   await expect(page.getByRole('link', { name: /Forza A/ })).toBeVisible();
 });

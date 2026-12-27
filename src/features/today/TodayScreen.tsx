@@ -1,4 +1,5 @@
 import { capitalize } from '../../domain/labels';
+import { BackupReminder } from './BackupReminder';
 import { StartCard } from './StartCard';
 import { BodyweightCard } from './BodyweightCard';
 
@@ -14,6 +15,7 @@ export function TodayScreen() {
       </header>
       <StartCard />
       <BodyweightCard />
+      <BackupReminder />
     </main>
   );
 }
