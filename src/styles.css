@@ -1,0 +1,51 @@
+/* I colori vengono dai dischi da gara: giallo 15 kg, blu 20, rosso 25, verde 10. */
+:root {
+  color-scheme: dark;
+  --bg: #101214;
+  --surface: #1a1d21;
+  --raised: #25292f;
+  --line: #343a42;
+  --text: #f3f1ec;
+  --muted: #a4abb5;
+  --yellow: #f5c531;
+  --on-yellow: #1b1600;
+  --blue: #5aa2ff;
+  --red: #ff6b5e;
+  --green: #4fd08a;
+  --radius: 14px;
+  --tabbar: 60px;
+  font: 17px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); overscroll-behavior-y: none; }
+body { -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; }
+h2 { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+h3 { font-size: 17px; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.screen {
+  max-width: 640px; margin: 0 auto; display: grid; gap: 16px; align-content: start;
+  padding: calc(env(safe-area-inset-top) + 20px) 16px calc(var(--tabbar) + env(safe-area-inset-bottom) + 24px);
+}
+.screen > *, .card > *, .stack > * { min-width: 0; }
+.screen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.empty, .muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+.tabbar {
+  position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar a {
+  height: var(--tabbar); display: grid; place-content: center; justify-items: center; gap: 3px;
+  font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none;
+}
+.tabbar svg { width: 24px; height: 24px; fill: currentColor; }
+.tabbar a[aria-current] { color: var(--yellow); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
