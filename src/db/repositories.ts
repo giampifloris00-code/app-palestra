@@ -1,4 +1,5 @@
 import { EXERCISES } from '../data/exercises';
+import type { BackupV1 } from '../domain/backup';
 import type { BodyweightEntry, Exercise, Settings, SkillProgress, Template, Workout } from '../domain/types';
 import { db } from './db';
 
@@ -91,4 +92,34 @@ export async function latestBodyweight(upTo?: string): Promise<BodyweightEntry |
 
 export async function saveSkill(p: SkillProgress): Promise<void> {
   await db.skills.put(p);
+}
+
+export async function exportBackup(now: number): Promise<BackupV1> {
+  return db.transaction('r', db.tables, async () => ({
+    app: 'app-palestra' as const,
+    version: 1 as const,
+    exportedAt: now,
+    data: {
+      exercises: await db.exercises.toArray(),
+      templates: await db.templates.toArray(),
+      workouts: await db.workouts.toArray(),
+      bodyweights: await db.bodyweights.toArray(),
+      skills: await db.skills.toArray(),
+      settings: await getSettings(),
+    },
+  }));
+}
+
+/** Sostituisce tutti i dati in un'unica transazione: se fallisce, non cambia nulla. */
+export async function restoreBackup(b: BackupV1): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    for (const t of db.tables) await t.clear();
+    await db.exercises.bulkAdd(b.data.exercises);
+    await db.templates.bulkAdd(b.data.templates);
+    await db.workouts.bulkAdd(b.data.workouts);
+    await db.bodyweights.bulkAdd(b.data.bodyweights);
+    await db.skills.bulkAdd(b.data.skills);
+    await db.settings.add(b.data.settings);
+    await seedCatalog(); // un backup vecchio può non avere gli esercizi aggiunti dopo
+  });
 }

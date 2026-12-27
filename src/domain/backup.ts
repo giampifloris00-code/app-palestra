@@ -1,0 +1,93 @@
+import type { BodyweightEntry, Exercise, Settings, SkillProgress, Template, Workout } from './types';
+
+export interface BackupV1 {
+  app: 'app-palestra';
+  version: 1;
+  exportedAt: number;
+  data: {
+    exercises: Exercise[]; templates: Template[]; workouts: Workout[];
+    bodyweights: BodyweightEntry[]; skills: SkillProgress[]; settings: Settings;
+  };
+}
+
+export type ParseResult =
+  | { ok: true; backup: BackupV1; summary: { workouts: number; templates: number; firstAt: number | null; lastAt: number | null } }
+  | { ok: false; reason: string };
+
+type Check = (x: unknown) => boolean;
+const num: Check = (x) => typeof x === 'number' && Number.isFinite(x);
+const str: Check = (x) => typeof x === 'string';
+const bool: Check = (x) => typeof x === 'boolean';
+const nullable = (c: Check): Check => (x) => x === null || c(x);
+const oneOf = (...values: string[]): Check => (x) => typeof x === 'string' && values.includes(x);
+const list = (c: Check): Check => (x) => Array.isArray(x) && x.every(c);
+const shape = (fields: Record<string, Check>): Check => (x) =>
+  typeof x === 'object' && x !== null && Object.entries(fields).every(([k, c]) => c((x as Record<string, unknown>)[k]));
+const table = (c: Check): Check => (x) => typeof x === 'object' && x !== null && Object.values(x).every(c);
+
+const target = {
+  sets: num, min: num, max: num, rpe: nullable(num), restSeconds: nullable(num), superset: nullable(str), note: str,
+};
+const set = shape({
+  id: str, kind: oneOf('warmup', 'normal', 'failure', 'backoff'), weightKg: nullable(num), reps: nullable(num),
+  seconds: nullable(num), rpe: nullable(num), completedAt: nullable(num), restTakenSeconds: nullable(num),
+});
+const dataShape = shape({
+  exercises: list(shape({
+    id: str, name: str, disciplines: list(oneOf('sbd', 'streetlifting', 'calisthenics', 'accessori')),
+    measure: oneOf('weight_reps', 'bodyweight_reps', 'added_weight_reps', 'hold_seconds'),
+    primary: list(str), secondary: list(str), restSeconds: nullable(num), incrementKg: num, custom: bool, archived: bool,
+  })),
+  templates: list(shape({ id: str, name: str, updatedAt: num, exercises: list(shape({ id: str, exerciseId: str, ...target })) })),
+  workouts: list(shape({
+    id: str, templateId: nullable(str), name: str, startedAt: num, endedAt: nullable(num), bodyweightKg: nullable(num),
+    exercises: list(shape({ id: str, exerciseId: str, target: nullable(shape(target)), note: str, sets: list(set) })),
+    rest: nullable(shape({ setId: str, startedAt: num, endsAt: num })),
+  })),
+  bodyweights: list(shape({ date: (x) => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x), kg: num })),
+  skills: list(shape({ skillId: str, level: num, targets: table(shape({ sets: num, amount: num })) })),
+  settings: shape({
+    id: oneOf('settings'), sex: nullable(oneOf('M', 'F')), restMainSeconds: num, restOtherSeconds: num,
+    barKg: num, platesKg: list(num), lastBackupAt: nullable(num), firstUseAt: num,
+  }),
+});
+
+const DAMAGED = 'Il file è danneggiato: alcuni dati mancano o non sono leggibili.';
+const fail = (reason: string): ParseResult => ({ ok: false, reason });
+const unique = (keys: string[]) => new Set(keys).size === keys.length;
+
+export function parseBackup(text: string): ParseResult {
+  let file: Record<string, unknown> | null;
+  try {
+    file = JSON.parse(text);
+  } catch {
+    return fail('Il file è incompleto o danneggiato.');
+  }
+  if (typeof file !== 'object' || file === null || file.app !== 'app-palestra')
+    return fail('Questo file non è un backup di Palestra.');
+  if (typeof file.version === 'number' && file.version > 1)
+    return fail('Il backup è stato creato da una versione più recente dell’app. Aggiorna l’app e riprova.');
+  if (file.version !== 1 || !num(file.exportedAt) || !dataShape(file.data)) return fail(DAMAGED);
+
+  const backup = file as unknown as BackupV1;
+  const { exercises, templates, workouts, bodyweights, skills } = backup.data;
+  const tables = [exercises, templates, workouts].map((t) => t.map((x) => x.id));
+  if (![...tables, bodyweights.map((b) => b.date), skills.map((s) => s.skillId)].every(unique)) return fail(DAMAGED);
+
+  const known = new Set(exercises.map((e) => e.id));
+  const used = [...workouts, ...templates].flatMap((x) => x.exercises.map((e) => e.exerciseId));
+  const orphan = used.find((id) => !known.has(id));
+  if (orphan !== undefined) return fail(`Il file è danneggiato: manca l’esercizio “${orphan}”.`);
+
+  const times = workouts.map((w) => w.startedAt).sort((a, b) => a - b);
+  return {
+    ok: true, backup,
+    summary: { workouts: workouts.length, templates: templates.length, firstAt: times[0] ?? null, lastAt: times.at(-1) ?? null },
+  };
+}
+
+const WEEK_MS = 7 * 86_400_000;
+
+export function backupDue(settings: Settings, finishedCount: number, now: number): boolean {
+  return finishedCount > 0 && now - (settings.lastBackupAt ?? settings.firstUseAt) > WEEK_MS;
+}
